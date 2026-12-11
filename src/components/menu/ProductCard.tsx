@@ -1,0 +1,120 @@
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Plus, Check } from 'lucide-react';
+import type { Product, ProductSize } from '../../types';
+import { formatPrice } from '../../lib/utils';
+import { useCart } from '../../context/CartContext';
+
+interface Props {
+  product: Product;
+}
+
+export default function ProductCard({ product }: Props) {
+  const { addItem } = useCart();
+  const [selectedSize, setSelectedSize] = useState<ProductSize | null>(
+    product.sizes?.[0] ?? null
+  );
+  const [added, setAdded] = useState(false);
+
+  function handleAdd() {
+    if (!selectedSize) return;
+    addItem(product, selectedSize);
+    setAdded(true);
+    setTimeout(() => setAdded(false), 1500);
+  }
+
+  const priceRange = product.sizes?.length
+    ? `${formatPrice(Math.min(...product.sizes.map(s => s.price)))} - ${formatPrice(Math.max(...product.sizes.map(s => s.price)))}`
+    : '';
+
+  return (
+    <motion.div
+      whileHover={{ y: -4 }}
+      className="bg-white rounded-2xl shadow-sm hover:shadow-md border border-beige/30 overflow-hidden transition-shadow duration-300 flex flex-col"
+    >
+      <div className="aspect-[4/3] bg-beige/30 relative overflow-hidden">
+        {product.image_url ? (
+          <img
+            src={product.image_url}
+            alt={product.name}
+            className="w-full h-full object-cover"
+            loading="lazy"
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center">
+            <span className="text-6xl opacity-30">🍕</span>
+          </div>
+        )}
+      </div>
+
+      <div className="p-5 flex flex-col flex-1">
+        <h3 className="font-serif text-lg font-semibold text-brown-dark mb-1">
+          {product.name}
+        </h3>
+        {product.description && (
+          <p className="text-sm text-brown-dark/60 mb-2 line-clamp-2">{product.description}</p>
+        )}
+        {product.ingredients && (
+          <p className="text-xs text-brown-dark/40 mb-3 italic">{product.ingredients}</p>
+        )}
+
+        <div className="mt-auto space-y-3">
+          {product.sizes && product.sizes.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {product.sizes.map(size => (
+                <button
+                  key={size.id}
+                  onClick={() => setSelectedSize(size)}
+                  className={`px-3 py-1.5 text-xs rounded-full border transition-all duration-200 ${
+                    selectedSize?.id === size.id
+                      ? 'bg-terracotta text-white border-terracotta'
+                      : 'border-beige text-brown-dark/70 hover:border-terracotta/50'
+                  }`}
+                >
+                  {size.name}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div className="flex items-center justify-between">
+            <div>
+              {selectedSize ? (
+                <span className="text-lg font-bold text-terracotta">
+                  {formatPrice(selectedSize.price)}
+                </span>
+              ) : (
+                <span className="text-sm text-brown-dark/50">{priceRange}</span>
+              )}
+            </div>
+
+            <motion.button
+              whileTap={{ scale: 0.9 }}
+              onClick={handleAdd}
+              disabled={!selectedSize}
+              className={`p-2.5 rounded-full transition-all duration-300 ${
+                added
+                  ? 'bg-green-500 text-white'
+                  : selectedSize
+                    ? 'bg-terracotta text-white hover:bg-terracotta/90 shadow-sm hover:shadow'
+                    : 'bg-beige/50 text-brown-dark/30 cursor-not-allowed'
+              }`}
+            >
+              <AnimatePresence mode="wait">
+                {added ? (
+                  <motion.div key="check" initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}>
+                    <Check size={18} />
+                  </motion.div>
+                ) : (
+                  <motion.div key="plus" initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}>
+                    <Plus size={18} />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.button>
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  );
+}

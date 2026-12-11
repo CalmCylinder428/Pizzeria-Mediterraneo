@@ -1,0 +1,236 @@
+import { useState } from 'react';
+import { Plus, Edit2, Trash2, Eye, EyeOff, RefreshCw, X, Save } from 'lucide-react';
+import { useAllProducts } from '../../hooks/useProducts';
+import { useCategories } from '../../hooks/useProducts';
+import { supabase } from '../../lib/supabase';
+import { formatPrice } from '../../lib/utils';
+import type { Product, ProductSize } from '../../types';
+import toast from 'react-hot-toast';
+
+interface ProductForm {
+  name: string;
+  slug: string;
+  description: string;
+  ingredients: string;
+  image_url: string;
+  category_id: string;
+  is_active: boolean;
+  is_featured: boolean;
+  sizes: { id?: string; name: string; price: number; sort_order: number; is_active: boolean }[];
+}
+
+const emptyForm: ProductForm = { name: '', slug: '', description: '', ingredients: '', image_url: '', category_id: '', is_active: true, is_featured: false, sizes: [] };
+
+export default function ProductsPage() {
+  const { products, loading, refetch } = useAllProducts();
+  const { categories } = useCategories();
+  const [editing, setEditing] = useState<string | null>(null);
+  const [form, setForm] = useState<ProductForm>(emptyForm);
+  const [saving, setSaving] = useState(false);
+
+  function openNew() {
+    setForm({ ...emptyForm, category_id: categories[0]?.id ?? '' });
+    setEditing('new');
+  }
+
+  function openEdit(p: Product) {
+    setForm({
+      name: p.name,
+      slug: p.slug,
+      description: p.description ?? '',
+      ingredients: p.ingredients ?? '',
+      image_url: p.image_url ?? '',
+      category_id: p.category_id,
+      is_active: p.is_active,
+      is_featured: p.is_featured,
+      sizes: (p.sizes ?? []).map(s => ({ id: s.id, name: s.name, price: s.price, sort_order: s.sort_order, is_active: s.is_active })),
+    });
+    setEditing(p.id);
+  }
+
+  function addSize() {
+    setForm(f => ({ ...f, sizes: [...f.sizes, { name: '', price: 0, sort_order: f.sizes.length, is_active: true }] }));
+  }
+
+  function removeSize(index: number) {
+    setForm(f => ({ ...f, sizes: f.sizes.filter((_, i) => i !== index) }));
+  }
+
+  function updateSize(index: number, field: string, value: string | number | boolean) {
+    setForm(f => ({ ...f, sizes: f.sizes.map((s, i) => i === index ? { ...s, [field]: value } : s) }));
+  }
+
+  async function handleSave() {
+    if (!form.name.trim() || !form.category_id) {
+      toast.error('Nombre y categoría son obligatorios');
+      return;
+    }
+    setSaving(true);
+    try {
+      const slug = form.slug || form.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+      const productData = {
+        name: form.name.trim(),
+        slug,
+        description: form.description.trim() || null,
+        ingredients: form.ingredients.trim() || null,
+        image_url: form.image_url.trim() || null,
+        category_id: form.category_id,
+        is_active: form.is_active,
+        is_featured: form.is_featured,
+      };
+
+      let productId = editing;
+      if (editing === 'new') {
+        const { data, error } = await supabase.from('products').insert(productData).select('id').single();
+        if (error) throw error;
+        productId = data.id;
+      } else {
+        const { error } = await supabase.from('products').update(productData).eq('id', editing);
+        if (error) throw error;
+      }
+
+      if (editing !== 'new') {
+        const existingIds = form.sizes.filter(s => s.id).map(s => s.id!);
+        await supabase.from('product_sizes').delete().eq('product_id', productId!).not('id', 'in', `(${existingIds.join(',')})`);
+      }
+
+      for (const size of form.sizes) {
+        const sizeData = { product_id: productId!, name: size.name, price: size.price, sort_order: size.sort_order, is_active: size.is_active };
+        if (size.id) {
+          await supabase.from('product_sizes').update(sizeData).eq('id', size.id);
+        } else {
+          await supabase.from('product_sizes').insert(sizeData);
+        }
+      }
+
+      toast.success(editing === 'new' ? 'Producto creado' : 'Producto actualizado');
+      setEditing(null);
+      refetch();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Error al guardar');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleDelete(id: string) {
+    if (!confirm('¿Eliminar este producto?')) return;
+    const { error } = await supabase.from('products').delete().eq('id', id);
+    if (error) toast.error(error.message);
+    else { toast.success('Producto eliminado'); refetch(); }
+  }
+
+  async function toggleActive(id: string, current: boolean) {
+    await supabase.from('products').update({ is_active: !current }).eq('id', id);
+    refetch();
+  }
+
+  if (editing) {
+    return (
+      <div className="max-w-2xl space-y-6">
+        <div className="flex items-center justify-between">
+          <h1 className="text-2xl font-bold text-gray-900">{editing === 'new' ? 'Nuevo Producto' : 'Editar Producto'}</h1>
+          <button onClick={() => setEditing(null)} className="p-2 text-gray-500 hover:text-gray-700"><X size={20} /></button>
+        </div>
+
+        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Nombre *</label>
+              <input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Categoría *</label>
+              <select value={form.category_id} onChange={e => setForm(f => ({ ...f, category_id: e.target.value }))} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta">
+                {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+            </div>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Descripción</label>
+            <textarea value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} rows={2} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta resize-none" />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Ingredientes</label>
+            <input value={form.ingredients} onChange={e => setForm(f => ({ ...f, ingredients: e.target.value }))} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta" />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">URL de Imagen</label>
+            <input value={form.image_url} onChange={e => setForm(f => ({ ...f, image_url: e.target.value }))} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta" placeholder="https://..." />
+          </div>
+          <div className="flex gap-4">
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" checked={form.is_active} onChange={e => setForm(f => ({ ...f, is_active: e.target.checked }))} className="rounded border-gray-300 text-terracotta focus:ring-terracotta" />
+              <span className="text-sm">Activo</span>
+            </label>
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" checked={form.is_featured} onChange={e => setForm(f => ({ ...f, is_featured: e.target.checked }))} className="rounded border-gray-300 text-terracotta focus:ring-terracotta" />
+              <span className="text-sm">Destacado</span>
+            </label>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-semibold text-gray-900">Tamaños y Precios</h2>
+            <button onClick={addSize} className="text-sm text-terracotta hover:text-terracotta/80 flex items-center gap-1"><Plus size={16} /> Agregar</button>
+          </div>
+          {form.sizes.map((size, i) => (
+            <div key={i} className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+              <input value={size.name} onChange={e => updateSize(i, 'name', e.target.value)} placeholder="Nombre" className="flex-1 px-3 py-1.5 border border-gray-300 rounded text-sm" />
+              <input type="number" value={size.price} onChange={e => updateSize(i, 'price', Number(e.target.value))} placeholder="Precio" className="w-28 px-3 py-1.5 border border-gray-300 rounded text-sm" />
+              <button onClick={() => removeSize(i)} className="p-1 text-red-400 hover:text-red-600"><Trash2 size={16} /></button>
+            </div>
+          ))}
+          {form.sizes.length === 0 && <p className="text-sm text-gray-400 text-center py-4">Sin tamaños configurados</p>}
+        </div>
+
+        <div className="flex justify-end gap-3">
+          <button onClick={() => setEditing(null)} className="px-5 py-2.5 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg font-medium transition-colors">Cancelar</button>
+          <button onClick={handleSave} disabled={saving} className="px-5 py-2.5 bg-terracotta text-white rounded-lg font-medium hover:bg-terracotta/90 transition-colors disabled:opacity-50 flex items-center gap-2">
+            <Save size={16} /> {saving ? 'Guardando...' : 'Guardar'}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold text-gray-900">Productos</h1>
+        <div className="flex items-center gap-2">
+          <button onClick={refetch} className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"><RefreshCw size={18} className={loading ? 'animate-spin' : ''} /></button>
+          <button onClick={openNew} className="px-4 py-2 bg-terracotta text-white rounded-lg text-sm font-medium hover:bg-terracotta/90 flex items-center gap-2"><Plus size={16} /> Nuevo</button>
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="space-y-3">{[1, 2, 3].map(i => <div key={i} className="bg-white rounded-xl p-5 animate-pulse h-16" />)}</div>
+      ) : (
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 divide-y divide-gray-50">
+          {products.map(p => (
+            <div key={p.id} className="p-4 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-12 h-12 bg-gray-100 rounded-lg overflow-hidden shrink-0">
+                  {p.image_url ? <img src={p.image_url} alt="" className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-xl opacity-30">🍕</div>}
+                </div>
+                <div className="min-w-0">
+                  <p className="font-medium text-gray-900 truncate">{p.name}</p>
+                  <p className="text-xs text-gray-500">{(p.category as any)?.name} · {(p.sizes as ProductSize[])?.length ?? 0} tamaños</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button onClick={() => toggleActive(p.id, p.is_active)} className={`p-1.5 rounded ${p.is_active ? 'text-green-600' : 'text-gray-300'}`} title={p.is_active ? 'Desactivar' : 'Activar'}>
+                  {p.is_active ? <Eye size={16} /> : <EyeOff size={16} />}
+                </button>
+                <button onClick={() => openEdit(p)} className="p-1.5 text-gray-500 hover:text-blue-600 rounded"><Edit2 size={16} /></button>
+                <button onClick={() => handleDelete(p.id)} className="p-1.5 text-gray-500 hover:text-red-600 rounded"><Trash2 size={16} /></button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
