@@ -1,29 +1,44 @@
 import { Link } from 'react-router-dom';
-import { Phone, Clock, MapPin } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Phone, Clock, MapPin, Mail, ArrowRight } from 'lucide-react';
 import { useBusinessSettings } from '../../hooks/useBusinessSettings';
 import { DAY_LABELS } from '../../lib/utils';
 import WhatsAppButton from '../common/WhatsAppButton';
+
+const blockVariants = {
+  hidden: { opacity: 0, y: 40 },
+  visible: (i: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.6, delay: i * 0.15, ease: 'easeOut' },
+  }),
+};
 
 export default function Footer() {
   const { businessInfo, hours } = useBusinessSettings();
 
   return (
     <footer className="bg-brown-dark text-cream/80">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
-          <div>
-            <div className="flex items-center gap-2 mb-4">
-              <span className="text-2xl">🍕</span>
-              <span className="font-serif text-xl font-bold text-white">Mediterráneo</span>
-            </div>
-            <p className="text-sm leading-relaxed text-cream/60">
-              {businessInfo?.description ?? 'Auténtica pizza artesanal con ingredientes selectos y recetas de la tradición italiana.'}
-            </p>
-          </div>
+      {/* Blocks Section */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
 
-          <div>
-            <h3 className="font-serif text-lg font-semibold text-white mb-4">Navegación</h3>
-            <ul className="space-y-2">
+          {/* Navigation Block */}
+          <motion.div
+            custom={0}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: '-50px' }}
+            variants={blockVariants}
+            className="bg-white/5 backdrop-blur-sm border border-cream/10 rounded-2xl p-8 hover:border-terracotta/30 transition-colors duration-300"
+          >
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-10 h-10 bg-terracotta/20 rounded-xl flex items-center justify-center">
+                <ArrowRight size={20} className="text-terracotta" />
+              </div>
+              <h3 className="font-serif text-xl font-semibold text-white">Navegación</h3>
+            </div>
+            <ul className="space-y-3">
               {[
                 { to: '/', label: 'Inicio' },
                 { to: '/menu', label: 'Menú' },
@@ -32,56 +47,101 @@ export default function Footer() {
                 { to: '/contacto', label: 'Contacto' },
               ].map(link => (
                 <li key={link.to}>
-                  <Link to={link.to} className="text-sm hover:text-terracotta transition-colors">
+                  <Link
+                    to={link.to}
+                    className="group flex items-center gap-2 text-sm text-cream/70 hover:text-terracotta transition-colors duration-200"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-terracotta/40 group-hover:bg-terracotta transition-colors" />
                     {link.label}
                   </Link>
                 </li>
               ))}
             </ul>
-          </div>
+          </motion.div>
 
-          <div>
-            <h3 className="font-serif text-lg font-semibold text-white mb-4">Horarios</h3>
-            {hours && (
-              <ul className="space-y-1">
+          {/* Hours Block */}
+          <motion.div
+            custom={1}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: '-50px' }}
+            variants={blockVariants}
+            className="bg-white/5 backdrop-blur-sm border border-cream/10 rounded-2xl p-8 hover:border-terracotta/30 transition-colors duration-300"
+          >
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-10 h-10 bg-terracotta/20 rounded-xl flex items-center justify-center">
+                <Clock size={20} className="text-terracotta" />
+              </div>
+              <h3 className="font-serif text-xl font-semibold text-white">Horarios</h3>
+            </div>
+            {hours ? (
+              <ul className="space-y-2.5">
                 {Object.entries(hours).map(([day, h]) => (
                   <li key={day} className="flex justify-between text-sm">
-                    <span>{DAY_LABELS[day]}</span>
-                    <span className={h.is_open ? '' : 'text-cream/40'}>
+                    <span className="text-cream/70">{DAY_LABELS[day]}</span>
+                    <span className={h.is_open
+                      ? 'text-white font-medium'
+                      : 'text-cream/30 italic'
+                    }>
                       {h.is_open ? `${h.open} - ${h.close}` : 'Cerrado'}
                     </span>
                   </li>
                 ))}
               </ul>
+            ) : (
+              <p className="text-sm text-cream/40">Cargando horarios...</p>
             )}
-          </div>
+          </motion.div>
 
-          <div>
-            <h3 className="font-serif text-lg font-semibold text-white mb-4">Contacto</h3>
-            <ul className="space-y-3">
-              <li className="flex items-center gap-2 text-sm">
+          {/* Contact Block */}
+          <motion.div
+            custom={2}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: '-50px' }}
+            variants={blockVariants}
+            className="bg-white/5 backdrop-blur-sm border border-cream/10 rounded-2xl p-8 hover:border-terracotta/30 transition-colors duration-300"
+          >
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-10 h-10 bg-terracotta/20 rounded-xl flex items-center justify-center">
+                <Phone size={20} className="text-terracotta" />
+              </div>
+              <h3 className="font-serif text-xl font-semibold text-white">Contacto</h3>
+            </div>
+            <ul className="space-y-4">
+              <li className="flex items-center gap-3 text-sm">
                 <Phone size={16} className="text-terracotta shrink-0" />
-                <span>{businessInfo?.phone ?? '0982710165'}</span>
+                <span className="text-cream/80">{businessInfo?.phone ?? '0982710165'}</span>
               </li>
-              {businessInfo?.address && (
-                <li className="flex items-start gap-2 text-sm">
-                  <MapPin size={16} className="text-terracotta shrink-0 mt-0.5" />
-                  <span>{businessInfo.address}</span>
+              {businessInfo?.email && (
+                <li className="flex items-center gap-3 text-sm">
+                  <Mail size={16} className="text-terracotta shrink-0" />
+                  <span className="text-cream/80">{businessInfo.email}</span>
                 </li>
               )}
-              <li className="flex items-center gap-2 text-sm">
-                <Clock size={16} className="text-terracotta shrink-0" />
-                <span>Consulta nuestros horarios</span>
-              </li>
+              {businessInfo?.address && (
+                <li className="flex items-start gap-3 text-sm">
+                  <MapPin size={16} className="text-terracotta shrink-0 mt-0.5" />
+                  <span className="text-cream/80">{businessInfo.address}</span>
+                </li>
+              )}
             </ul>
-            <div className="mt-4">
+            <div className="mt-6">
               <WhatsAppButton size="sm" />
             </div>
-          </div>
-        </div>
+          </motion.div>
 
-        <div className="mt-12 pt-8 border-t border-cream/10 text-center">
-          <p className="text-sm text-cream/40">
+        </div>
+      </div>
+
+      {/* Bottom Bar */}
+      <div className="border-t border-cream/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <span className="text-xl">🍕</span>
+            <span className="font-serif text-lg font-bold text-white">Mediterráneo</span>
+          </div>
+          <p className="text-xs text-cream/40">
             © {new Date().getFullYear()} Pizzería Mediterráneo. Todos los derechos reservados.
           </p>
         </div>
