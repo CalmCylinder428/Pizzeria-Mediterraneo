@@ -4,12 +4,14 @@ import { Plus, Check } from 'lucide-react';
 import type { Product, ProductSize } from '../../types';
 import { formatPrice } from '../../lib/utils';
 import { useCart } from '../../context/CartContext';
+import { getPizzaImage } from '../../lib/pizzaImages';
 
 interface Props {
   product: Product;
 }
 
 export default function ProductCard({ product }: Props) {
+  const imageUrl = getPizzaImage(product.slug) ?? product.image_url;
   const { addItem } = useCart();
   const [selectedSize, setSelectedSize] = useState<ProductSize | null>(
     product.sizes?.[0] ?? null
@@ -33,9 +35,9 @@ export default function ProductCard({ product }: Props) {
       className="bg-white rounded-2xl shadow-sm hover:shadow-md border border-beige/30 overflow-hidden transition-shadow duration-300 flex flex-col"
     >
       <div className="aspect-[4/3] bg-beige/30 relative overflow-hidden">
-        {product.image_url ? (
+        {imageUrl ? (
           <img
-            src={product.image_url}
+            src={imageUrl}
             alt={product.name}
             className="w-full h-full object-cover"
             loading="lazy"
