@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import WhatsAppButton from '../components/common/WhatsAppButton';
 import KitchenMark from '../components/common/KitchenMark';
@@ -42,7 +43,7 @@ export default function HomePage() {
           {productsLoading ? (
             <div role="status" aria-label="Cargando pizzas" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {Array.from({ length: 3 }, (_, index) => (
-                <div key={index} className="aspect-[4/5] rounded-2xl bg-beige/60 motion-safe:animate-pulse" />
+                <div key={index} className="aspect-[4/5] rounded-2xl bg-beige/60 animate-pulse" />
               ))}
             </div>
           ) : productsError ? (
@@ -62,9 +63,11 @@ export default function HomePage() {
       <section id="nuestra-cocina" className="scroll-mt-20 bg-white-warm px-5 py-14 sm:px-10 sm:py-20">
         <div className="mx-auto grid max-w-7xl items-center gap-9 lg:grid-cols-[1.04fr_0.96fr] lg:gap-16">
           <ScrollReveal>
-            <div className="group relative aspect-[6/5] overflow-hidden rounded-tl-[4rem] rounded-br-[4rem] bg-brown-dark sm:aspect-[5/4]">
-              <img src={pizzaPhoto} alt="Pizza artesanal con borde dorado" loading="lazy" decoding="async"
-                className="size-full object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105" />
+            <div className="relative aspect-[6/5] overflow-hidden rounded-tl-[4rem] rounded-br-[4rem] bg-brown-dark sm:aspect-[5/4]">
+              <motion.img src={pizzaPhoto} alt="Pizza artesanal con borde dorado" loading="lazy" decoding="async"
+                animate={{ scale: [1, 1.06, 1] }}
+                transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
+                className="size-full object-cover" />
             </div>
           </ScrollReveal>
           <div>
@@ -75,7 +78,7 @@ export default function HomePage() {
               {kitchen.map(({ mark, title, text }, index) => (
                 <ScrollReveal key={mark} delay={index * 0.08}>
                   <div className="group flex items-start gap-4 py-4">
-                    <div className="text-brown-cafe transition-transform motion-safe:group-hover:-rotate-6">
+                    <div className="text-brown-cafe transition-transform group-hover:-rotate-6">
                       <KitchenMark subject={mark} />
                     </div>
                     <div>
