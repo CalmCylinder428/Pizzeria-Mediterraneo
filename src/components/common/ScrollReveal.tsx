@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import type { ReactNode } from 'react';
 
 interface Props {
@@ -8,9 +8,6 @@ interface Props {
 }
 
 export default function ScrollReveal({ children, className = '', delay = 0 }: Props) {
-  const reduceMotion = useReducedMotion();
-  if (reduceMotion) return <div className={className}>{children}</div>;
-
   return (
     <motion.div
       initial={{ opacity: 0.35, y: 22 }}
