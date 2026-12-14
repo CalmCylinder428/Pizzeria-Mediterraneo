@@ -10,7 +10,7 @@ export default function MenuPage() {
   const { products, loading, error } = useProducts(activeCategory);
 
   return (
-    <div className="min-h-screen bg-cream pt-24 sm:pt-28 pb-16">
+    <div className="pizzeria-ambience min-h-screen bg-cream pt-24 sm:pt-28 pb-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal>
           <div className="text-center mb-10">

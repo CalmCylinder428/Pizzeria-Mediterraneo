@@ -60,7 +60,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="nuestra-cocina" className="section-decorated scroll-mt-20 bg-white-warm px-5 py-14 sm:px-10 sm:py-20">
+      <section id="nuestra-cocina" className="pizzeria-ambience scroll-mt-20 bg-white-warm px-5 py-14 sm:px-10 sm:py-20">
         <div className="mx-auto grid max-w-7xl items-center gap-9 relative z-10 lg:grid-cols-[1.04fr_0.96fr] lg:gap-16">
           <ScrollReveal>
             <div className="relative aspect-[6/5] overflow-hidden rounded-tl-[4rem] rounded-br-[4rem] bg-brown-dark sm:aspect-[5/4]">

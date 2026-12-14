@@ -30,27 +30,29 @@ export default function AboutPage() {
         <StoryCarousel />
       </section>
 
-      <section className="section-decorated mx-auto max-w-7xl px-5 py-16 sm:px-12 sm:py-20">
-        <ScrollReveal className="mb-10 max-w-2xl relative z-10">
-          <h2 className="mb-4 font-serif text-4xl font-bold leading-tight sm:text-5xl">Así hacemos nuestras pizzas</h2>
-          <p className="leading-relaxed text-brown-cafe">Desde que preparamos la masa hasta que la pizza sale del horno, cuidamos los detalles que se notan al probarla.</p>
-        </ScrollReveal>
-        <div className="grid gap-4 md:grid-cols-3 relative z-10">
-          {kitchen.map((item, index) => (
-            <ScrollReveal key={item.subject} delay={index * 0.1} className="h-full">
-              <article className="group h-full rounded-sm bg-cream p-6 transition-colors hover:bg-beige/65">
-                <div className="mb-4 text-brown-cafe transition-transform duration-300 group-hover:-translate-y-1">
-                  <KitchenMark subject={item.subject} />
-                </div>
-                <h3 className="mb-2 font-serif text-xl font-semibold">{item.title}</h3>
-                <p className="leading-relaxed text-brown-cafe">{item.description}</p>
-              </article>
-            </ScrollReveal>
-          ))}
+      <section className="pizzeria-ambience px-5 py-16 sm:px-12 sm:py-20">
+        <div className="mx-auto max-w-7xl">
+          <ScrollReveal className="mb-10 max-w-2xl relative z-10">
+            <h2 className="mb-4 font-serif text-4xl font-bold leading-tight sm:text-5xl">Así hacemos nuestras pizzas</h2>
+            <p className="leading-relaxed text-brown-cafe">Desde que preparamos la masa hasta que la pizza sale del horno, cuidamos los detalles que se notan al probarla.</p>
+          </ScrollReveal>
+          <div className="grid gap-4 md:grid-cols-3 relative z-10">
+            {kitchen.map((item, index) => (
+              <ScrollReveal key={item.subject} delay={index * 0.1} className="h-full">
+                <article className="group h-full rounded-sm bg-cream p-6 transition-colors hover:bg-beige/65">
+                  <div className="mb-4 text-brown-cafe transition-transform duration-300 group-hover:-translate-y-1">
+                    <KitchenMark subject={item.subject} />
+                  </div>
+                  <h3 className="mb-2 font-serif text-xl font-semibold">{item.title}</h3>
+                  <p className="leading-relaxed text-brown-cafe">{item.description}</p>
+                </article>
+              </ScrollReveal>
+            ))}
+          </div>
+          <Link to="/menu" className="relative z-10 mt-10 inline-block rounded-full bg-brown-cafe px-6 py-3 font-medium text-white transition-colors hover:bg-brown-dark">
+            Explorar el menú
+          </Link>
         </div>
-        <Link to="/menu" className="relative z-10 mt-10 inline-block rounded-full bg-brown-cafe px-6 py-3 font-medium text-white transition-colors hover:bg-brown-dark">
-          Explorar el menú
-        </Link>
       </section>
     </div>
   );

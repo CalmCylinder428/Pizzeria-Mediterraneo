@@ -5,7 +5,7 @@ import ScrollReveal from '../components/common/ScrollReveal';
 export default function PromotionsPage() {
   const { promotions, loading, error } = usePromotions();
   return (
-    <div className="min-h-screen bg-cream pt-24 sm:pt-28 pb-16">
+    <div className="pizzeria-ambience min-h-screen bg-cream pt-24 sm:pt-28 pb-16">
       <div className="max-w-6xl mx-auto px-4">
         <ScrollReveal>
           <div className="text-center mb-10">
