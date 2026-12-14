@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ChefHat, Flame, Star, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import WhatsAppButton from '../components/common/WhatsAppButton';
+import KitchenMark from '../components/common/KitchenMark';
 import ScrollReveal from '../components/common/ScrollReveal';
 import { useProducts } from '../hooks/useProducts';
 import ProductCard from '../components/menu/ProductCard';
@@ -73,17 +74,17 @@ export default function HomePage() {
       {/* Features */}
       <section className="py-16 sm:py-24 bg-white-warm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="mb-4 text-center font-serif text-3xl font-bold">Nuestra cocina</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <h2 className="mb-10 text-center font-serif text-4xl font-bold">Nuestra cocina</h2>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-6">
             {[
-              { icon: Flame, title: 'Horno Artesanal', desc: 'Cocción perfecta en horno tradicional para una masa crujiente por fuera y suave por dentro.' },
-              { icon: Star, title: 'Ingredientes Selectos', desc: 'Solo utilizamos ingredientes de primera calidad, frescos y cuidadosamente seleccionados.' },
-              { icon: ChefHat, title: 'Recetas Italianas', desc: 'Recetas auténticas transmitidas de generación en generación desde la tradición italiana.' },
+              { subject: 'oven' as const, title: 'Horno Artesanal', desc: 'Cocción perfecta en horno tradicional para una masa crujiente por fuera y suave por dentro.' },
+              { subject: 'basil' as const, title: 'Ingredientes Selectos', desc: 'Solo utilizamos ingredientes de primera calidad, frescos y cuidadosamente seleccionados.' },
+              { subject: 'recipe' as const, title: 'Recetas Italianas', desc: 'Recetas auténticas transmitidas de generación en generación desde la tradición italiana.' },
             ].map((feat, i) => (
               <ScrollReveal key={feat.title} delay={i * 0.15}>
-                <div className="text-center p-6 sm:p-8">
-                  <div className="w-16 h-16 mx-auto mb-4 bg-terracotta/10 rounded-2xl flex items-center justify-center">
-                    <feat.icon size={28} className="text-terracotta" />
+                <div className="group h-full border-t border-brown-cafe/25 px-2 py-6 md:px-4">
+                  <div className="mb-4 text-brown-cafe transition-transform duration-300 motion-safe:group-hover:-translate-y-1">
+                    <KitchenMark subject={feat.subject} />
                   </div>
                   <h3 className="font-serif text-xl font-semibold text-brown-dark mb-3">{feat.title}</h3>
                   <p className="text-brown-dark/60 leading-relaxed">{feat.desc}</p>
@@ -91,7 +92,7 @@ export default function HomePage() {
               </ScrollReveal>
             ))}
           </div>
-          <div className="text-center"><Link className="font-medium text-brown-cafe underline" to="/nosotros">Conoce Pizzería Mediterráneo</Link></div>
+          <div className="mt-7 text-center"><Link className="font-medium text-brown-cafe underline" to="/nosotros">Conoce Pizzería Mediterráneo</Link></div>
         </div>
       </section>
 
@@ -109,9 +110,9 @@ export default function HomePage() {
                 </p>
               </div>
             </ScrollReveal>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+            <div className="grid auto-rows-fr grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
               {display.map((product, i) => (
-                <ScrollReveal key={product.id} delay={i * 0.1}>
+                <ScrollReveal key={product.id} delay={i * 0.1} className="h-full">
                   <ProductCard product={product} />
                 </ScrollReveal>
               ))}

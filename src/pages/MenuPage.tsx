@@ -54,7 +54,7 @@ export default function MenuPage() {
         )}
 
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+          <div className="grid auto-rows-fr grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             {[1, 2, 3, 4, 5, 6].map(i => (
               <div key={i} className="bg-white rounded-2xl overflow-hidden animate-pulse">
                 <div className="aspect-[4/3] bg-beige/40" />
@@ -74,10 +74,10 @@ export default function MenuPage() {
         ) : (
           <motion.div
             layout
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"
+            className="grid auto-rows-fr grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"
           >
             {products.map((product, i) => (
-              <ScrollReveal key={product.id} delay={i * 0.05}>
+              <ScrollReveal key={product.id} delay={i * 0.05} className="h-full">
                 <ProductCard product={product} />
               </ScrollReveal>
             ))}

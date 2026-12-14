@@ -31,9 +31,9 @@ export default function ProductCard({ product }: Props) {
   return (
     <motion.div
       whileHover={{ y: -4 }}
-      className="bg-white rounded-2xl shadow-sm hover:shadow-md border border-beige/30 overflow-hidden transition-shadow duration-300 flex flex-col"
+      className="h-full bg-white rounded-2xl shadow-sm hover:shadow-md border border-beige/30 overflow-hidden transition-shadow duration-300 flex flex-col"
     >
-      <div className="aspect-[4/3] bg-beige/30 relative overflow-hidden">
+      <div className="aspect-[4/3] shrink-0 bg-beige/30 relative overflow-hidden">
         <CatalogImage url={product.image_url} fallback={getPizzaImage(product.slug)} alt={product.name} />
       </div>
 
