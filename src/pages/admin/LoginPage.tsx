@@ -1,3 +1,4 @@
+import BrandLogo from '../../components/common/BrandLogo';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Loader2, Lock } from 'lucide-react';
@@ -32,7 +33,7 @@ export default function LoginPage() {
             <Lock size={28} className="text-terracotta" />
           </div>
           <h1 className="font-serif text-2xl font-bold text-white">Administración</h1>
-          <p className="text-cream/50 text-sm mt-1">Pizzería Mediterráneo</p>
+          <BrandLogo light className="mx-auto mt-4 w-48 max-w-full" />
         </div>
 
         <form onSubmit={handleSubmit} className="bg-white/5 backdrop-blur rounded-2xl p-6 space-y-4 border border-white/10">

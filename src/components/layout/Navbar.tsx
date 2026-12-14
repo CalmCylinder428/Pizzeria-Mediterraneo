@@ -1,3 +1,4 @@
+import BrandLogo from '../common/BrandLogo';
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ShoppingCart, Menu, X } from 'lucide-react';
@@ -21,12 +22,8 @@ export default function Navbar() {
     <nav aria-label="Navegación principal" className="fixed inset-x-0 top-0 z-50 border-b border-brown-cafe/15 bg-white-warm/95 backdrop-blur-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 sm:h-20">
-          <Link to="/" className="group flex shrink-0 items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-brown-cafe">
-            <span aria-hidden="true" className="grid size-9 place-items-center rounded-full border border-brown-cafe bg-brown-cafe font-serif text-xl text-white-warm transition-colors group-hover:bg-white-warm group-hover:text-brown-cafe sm:size-11 sm:text-2xl">M</span>
-            <span className="leading-none">
-              <span className="block text-[0.59rem] font-semibold tracking-[0.18em] text-brown-cafe uppercase">Pizzería</span>
-              <span className="font-serif text-lg font-bold text-brown-dark sm:text-2xl">Mediterráneo</span>
-            </span>
+          <Link to="/" className="shrink-0 rounded-md focus-visible:outline-2 focus-visible:outline-brown-cafe">
+            <BrandLogo className="w-[9.5rem] sm:w-[12rem]" />
           </Link>
 
           <div className="hidden md:flex items-center gap-8">

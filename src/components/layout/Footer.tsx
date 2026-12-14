@@ -1,3 +1,4 @@
+import BrandLogo from '../common/BrandLogo';
 import { Link } from 'react-router-dom';
 import { useBusinessSettings } from '../../hooks/useBusinessSettings';
 import { DAY_LABELS } from '../../lib/utils';
@@ -20,8 +21,8 @@ export default function Footer() {
     <footer className="border-t-4 border-terracotta bg-brown-dark text-cream/85">
       <div className="mx-auto grid max-w-7xl gap-x-10 gap-y-9 px-5 py-12 sm:grid-cols-2 sm:px-8 lg:grid-cols-[1.3fr_0.65fr_1.1fr_1fr] lg:py-16">
         <div>
-          <Link to="/" className="inline-block font-serif text-3xl leading-tight font-bold text-white-warm">
-            Pizzería<br />Mediterráneo
+          <Link to="/" className="inline-block rounded-sm focus-visible:outline-2 focus-visible:outline-white-warm">
+            <BrandLogo light className="w-56 max-w-full" />
           </Link>
           <p className="mt-4 max-w-xs text-sm leading-relaxed">Pizza artesanal de tradición italiana. Pedí para retirar en el local{delivery?.is_available ? ' o recibir por delivery.' : '.'}</p>
           <Link to="/menu" className="mt-5 inline-flex rounded-full border border-cream/45 px-4 py-2 text-sm font-medium transition-colors hover:bg-cream hover:text-brown-dark">

@@ -1,3 +1,4 @@
+import BrandLogo from '../../components/common/BrandLogo';
 import { useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { LayoutDashboard, ShoppingBag, Package, Tag, FolderOpen, Settings, LogOut, Menu, X } from 'lucide-react';
@@ -33,9 +34,8 @@ export default function AdminLayout() {
       {/* Sidebar */}
       <aside className={`fixed lg:static inset-y-0 left-0 z-50 w-64 bg-brown-dark text-cream transform transition-transform duration-300 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'} flex flex-col`}>
         <div className="p-5 border-b border-white/10">
-          <Link to="/" className="flex items-center gap-2">
-            <span className="text-xl">🍕</span>
-            <span className="font-serif text-lg font-bold text-white">Mediterráneo</span>
+          <Link to="/" className="inline-block rounded-sm focus-visible:outline-2 focus-visible:outline-white-warm">
+            <BrandLogo light className="w-48 max-w-full" />
           </Link>
           <p className="text-cream/40 text-xs mt-1">Panel de Administración</p>
         </div>
