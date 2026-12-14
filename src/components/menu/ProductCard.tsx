@@ -4,6 +4,7 @@ import { Plus, Check } from 'lucide-react';
 import type { Product } from '../../types';
 import { formatPrice } from '../../lib/utils';
 import { useCart } from '../../context/CartContext';
+import MobileSizePicker from './MobileSizePicker';
 import CatalogImage from '../common/CatalogImage';
 import { getPizzaImage } from '../../lib/pizzaImages';
 
@@ -53,14 +54,7 @@ export default function ProductCard({ product }: Props) {
         <div className="mt-auto space-y-2 sm:space-y-3">
           {product.sizes && product.sizes.length > 0 && (
             <>
-              <select
-                aria-label={`Tamaño de ${product.name}`}
-                value={selectedSize?.id ?? ''}
-                onChange={event => setSelectedSizeId(event.target.value)}
-                className="min-h-10 w-full appearance-auto truncate rounded-lg px-2 py-1 text-xs sm:hidden"
-              >
-                {product.sizes.map(size => <option key={size.id} value={size.id}>{size.name}</option>)}
-              </select>
+              <MobileSizePicker productName={product.name} sizes={product.sizes} selected={selectedSize} onSelect={setSelectedSizeId} />
               <div className="hidden flex-wrap gap-1.5 sm:flex">
                 {product.sizes.map(size => (
                   <button
