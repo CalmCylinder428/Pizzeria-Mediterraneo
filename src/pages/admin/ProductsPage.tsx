@@ -123,56 +123,56 @@ export default function ProductsPage() {
     return (
       <div className="max-w-2xl space-y-6">
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-gray-900">{editing === 'new' ? 'Nuevo Producto' : 'Editar Producto'}</h1>
-          <button onClick={() => setEditing(null)} className="p-2 text-gray-500 hover:text-gray-700"><X size={20} /></button>
+          <h1 className="text-2xl font-bold text-brown-dark">{editing === 'new' ? 'Nuevo Producto' : 'Editar Producto'}</h1>
+          <button onClick={() => setEditing(null)} className="p-2 text-brown-cafe/60 hover:text-brown-dark"><X size={20} /></button>
         </div>
 
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 space-y-4">
+        <div className="bg-white rounded-xl p-6 shadow-sm border border-beige/60 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Nombre *</label>
-              <input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta" />
+              <label className="block text-sm font-medium text-brown-cafe mb-1">Nombre *</label>
+              <input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} className="w-full px-3 py-2 border border-beige rounded-lg focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Categoría *</label>
-              <select value={form.category_id} onChange={e => setForm(f => ({ ...f, category_id: e.target.value }))} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta">
+              <label className="block text-sm font-medium text-brown-cafe mb-1">Categoría *</label>
+              <select value={form.category_id} onChange={e => setForm(f => ({ ...f, category_id: e.target.value }))} className="w-full px-3 py-2 border border-beige rounded-lg focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta">
                 {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Descripción</label>
-            <textarea value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} rows={2} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta resize-none" />
+            <label className="block text-sm font-medium text-brown-cafe mb-1">Descripción</label>
+            <textarea value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} rows={2} className="w-full px-3 py-2 border border-beige rounded-lg focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta resize-none" />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Ingredientes</label>
-            <input value={form.ingredients} onChange={e => setForm(f => ({ ...f, ingredients: e.target.value }))} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta" />
+            <label className="block text-sm font-medium text-brown-cafe mb-1">Ingredientes</label>
+            <input value={form.ingredients} onChange={e => setForm(f => ({ ...f, ingredients: e.target.value }))} className="w-full px-3 py-2 border border-beige rounded-lg focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta" />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">URL de Imagen</label>
-            <input value={form.image_url} onChange={e => setForm(f => ({ ...f, image_url: e.target.value }))} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta" placeholder="https://..." />
+            <label className="block text-sm font-medium text-brown-cafe mb-1">URL de Imagen</label>
+            <input value={form.image_url} onChange={e => setForm(f => ({ ...f, image_url: e.target.value }))} className="w-full px-3 py-2 border border-beige rounded-lg focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta" placeholder="https://..." />
           </div>
           <div className="flex gap-4">
             <label className="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" checked={form.is_active} onChange={e => setForm(f => ({ ...f, is_active: e.target.checked }))} className="rounded border-gray-300 text-terracotta focus:ring-terracotta" />
+              <input type="checkbox" checked={form.is_active} onChange={e => setForm(f => ({ ...f, is_active: e.target.checked }))} className="rounded border-beige text-terracotta focus:ring-terracotta" />
               <span className="text-sm">Activo</span>
             </label>
             <label className="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" checked={form.is_featured} onChange={e => setForm(f => ({ ...f, is_featured: e.target.checked }))} className="rounded border-gray-300 text-terracotta focus:ring-terracotta" />
+              <input type="checkbox" checked={form.is_featured} onChange={e => setForm(f => ({ ...f, is_featured: e.target.checked }))} className="rounded border-beige text-terracotta focus:ring-terracotta" />
               <span className="text-sm">Destacado</span>
             </label>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 space-y-4">
+        <div className="bg-white rounded-xl p-6 shadow-sm border border-beige/60 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="font-semibold text-gray-900">Tamaños y Precios</h2>
+            <h2 className="font-semibold text-brown-dark">Tamaños y Precios</h2>
             <button onClick={addSize} className="text-sm text-terracotta hover:text-terracotta/80 flex items-center gap-1"><Plus size={16} /> Agregar</button>
           </div>
           {form.sizes.map((size, i) => (
-            <div key={size.id ?? i} className="flex flex-wrap items-center gap-3 p-3 bg-gray-50 rounded-lg">
-              <input value={size.name} onChange={e => updateSize(i, 'name', e.target.value)} aria-label="Nombre del tamaño" placeholder="Nombre" className="min-w-24 flex-1 px-3 py-1.5 border border-gray-300 rounded text-sm" />
-              <input aria-label="Precio en guaraníes" type="number" min={0} value={size.price} onChange={e => updateSize(i, 'price', Number(e.target.value))} placeholder="Precio" className="w-28 px-3 py-1.5 border border-gray-300 rounded text-sm" />
+            <div key={size.id ?? i} className="flex flex-wrap items-center gap-3 p-3 bg-white-warm rounded-lg">
+              <input value={size.name} onChange={e => updateSize(i, 'name', e.target.value)} aria-label="Nombre del tamaño" placeholder="Nombre" className="min-w-24 flex-1 px-3 py-1.5 border border-beige rounded text-sm" />
+              <input aria-label="Precio en guaraníes" type="number" min={0} value={size.price} onChange={e => updateSize(i, 'price', Number(e.target.value))} placeholder="Precio" className="w-28 px-3 py-1.5 border border-beige rounded text-sm" />
               <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" checked={size.is_active} onChange={event => updateSize(i, 'is_active', event.target.checked)} />
                 Disponible
@@ -180,11 +180,11 @@ export default function ProductsPage() {
               <button aria-label={`Quitar tamaño ${size.name}`} onClick={() => removeSize(i)} className="p-1 text-red-400 hover:text-red-600"><Trash2 size={16} /></button>
             </div>
           ))}
-          {form.sizes.length === 0 && <p className="text-sm text-gray-400 text-center py-4">Sin tamaños configurados</p>}
+          {form.sizes.length === 0 && <p className="text-sm text-brown-cafe/40 text-center py-4">Sin tamaños configurados</p>}
         </div>
 
         <div className="flex justify-end gap-3">
-          <button onClick={() => setEditing(null)} className="px-5 py-2.5 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg font-medium transition-colors">Cancelar</button>
+          <button onClick={() => setEditing(null)} className="px-5 py-2.5 text-brown-cafe bg-cream hover:bg-beige rounded-lg font-medium transition-colors">Cancelar</button>
           <button onClick={handleSave} disabled={saving} className="px-5 py-2.5 bg-terracotta text-white rounded-lg font-medium hover:bg-terracotta/90 transition-colors disabled:opacity-50 flex items-center gap-2">
             <Save size={16} /> {saving ? 'Guardando...' : 'Guardar'}
           </button>
@@ -196,9 +196,9 @@ export default function ProductsPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">Productos</h1>
+        <h1 className="text-2xl font-bold text-brown-dark">Productos</h1>
         <div className="flex items-center gap-2">
-          <button onClick={refetch} className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"><RefreshCw size={18} className={loading ? 'animate-spin' : ''} /></button>
+          <button onClick={refetch} className="p-2 text-brown-cafe/60 hover:text-brown-dark hover:bg-cream rounded-lg"><RefreshCw size={18} className={loading ? 'animate-spin' : ''} /></button>
           <button onClick={openNew} className="px-4 py-2 bg-terracotta text-white rounded-lg text-sm font-medium hover:bg-terracotta/90 flex items-center gap-2"><Plus size={16} /> Nuevo</button>
         </div>
       </div>
@@ -206,24 +206,24 @@ export default function ProductsPage() {
       {loading ? (
         <div className="space-y-3">{[1, 2, 3].map(i => <div key={i} className="bg-white rounded-xl p-5 animate-pulse h-16" />)}</div>
       ) : (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 divide-y divide-gray-50">
+        <div className="bg-white rounded-xl shadow-sm border border-beige/60 divide-y divide-beige/30">
           {products.map(p => (
             <div key={p.id} className="p-4 flex items-center justify-between gap-4">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-12 h-12 bg-gray-100 rounded-lg overflow-hidden shrink-0">
+                <div className="w-12 h-12 bg-cream rounded-lg overflow-hidden shrink-0">
                   <CatalogImage url={p.image_url} fallback={getPizzaImage(p.slug)} alt="" />
                 </div>
                 <div className="min-w-0">
-                  <p className="font-medium text-gray-900 truncate">{p.name}</p>
-                  <p className="text-xs text-gray-500">{(p.category as any)?.name} · {(p.sizes as ProductSize[])?.length ?? 0} tamaños</p>
+                  <p className="font-medium text-brown-dark truncate">{p.name}</p>
+                  <p className="text-xs text-brown-cafe/60">{(p.category as any)?.name} · {(p.sizes as ProductSize[])?.length ?? 0} tamaños</p>
                 </div>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <button onClick={() => toggleActive(p.id, p.is_active)} className={`p-1.5 rounded ${p.is_active ? 'text-green-600' : 'text-gray-300'}`} title={p.is_active ? 'Desactivar' : 'Activar'}>
+                <button onClick={() => toggleActive(p.id, p.is_active)} className={`p-1.5 rounded ${p.is_active ? 'text-green-600' : 'text-beige'}`} title={p.is_active ? 'Desactivar' : 'Activar'}>
                   {p.is_active ? <Eye size={16} /> : <EyeOff size={16} />}
                 </button>
-                <button onClick={() => openEdit(p)} className="p-1.5 text-gray-500 hover:text-blue-600 rounded"><Edit2 size={16} /></button>
-                <button onClick={() => handleDelete(p.id)} className="p-1.5 text-gray-500 hover:text-red-600 rounded"><Trash2 size={16} /></button>
+                <button onClick={() => openEdit(p)} className="p-1.5 text-brown-cafe/60 hover:text-blue-600 rounded"><Edit2 size={16} /></button>
+                <button onClick={() => handleDelete(p.id)} className="p-1.5 text-brown-cafe/60 hover:text-red-600 rounded"><Trash2 size={16} /></button>
               </div>
             </div>
           ))}
