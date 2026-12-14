@@ -31,19 +31,23 @@ export default function AboutPage() {
           <motion.img
             src={pizzaPhoto}
             alt="Pizza artesanal recién horneada"
-            animate={{ scale: [1, 1.06, 1] }}
-            transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
+            animate={{
+              scale: [1, 1.15, 1.08, 1.18, 1],
+              x: ['0%', '2%', '-1.5%', '1%', '0%'],
+              y: ['0%', '-1.5%', '1%', '-0.5%', '0%'],
+            }}
+            transition={{ duration: 20, repeat: Infinity, ease: 'easeInOut' }}
             className="absolute inset-0 size-full object-cover"
           />
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-5 py-16 sm:px-12 sm:py-20">
-        <ScrollReveal className="mb-10 max-w-2xl">
+      <section className="section-decorated mx-auto max-w-7xl px-5 py-16 sm:px-12 sm:py-20">
+        <ScrollReveal className="mb-10 max-w-2xl relative z-10">
           <h2 className="mb-4 font-serif text-4xl font-bold leading-tight sm:text-5xl">Así hacemos nuestras pizzas</h2>
           <p className="leading-relaxed text-brown-cafe">Desde que preparamos la masa hasta que la pizza sale del horno, cuidamos los detalles que se notan al probarla.</p>
         </ScrollReveal>
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-3 relative z-10">
           {kitchen.map((item, index) => (
             <ScrollReveal key={item.subject} delay={index * 0.1} className="h-full">
               <article className="group h-full rounded-sm bg-cream p-6 transition-colors hover:bg-beige/65">
@@ -56,7 +60,7 @@ export default function AboutPage() {
             </ScrollReveal>
           ))}
         </div>
-        <Link to="/menu" className="mt-10 inline-block rounded-full bg-brown-cafe px-6 py-3 font-medium text-white transition-colors hover:bg-brown-dark">
+        <Link to="/menu" className="relative z-10 mt-10 inline-block rounded-full bg-brown-cafe px-6 py-3 font-medium text-white transition-colors hover:bg-brown-dark">
           Explorar el menú
         </Link>
       </section>
