@@ -21,6 +21,103 @@
     @apply bg-cream text-brown-dark font-sans antialiased;
   }
 
+  select,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]),
+  textarea {
+    appearance: none;
+    -webkit-appearance: none;
+    border-radius: 0.5rem;
+    border: 1px solid var(--color-beige);
+    background-color: #fff;
+    padding: 0.625rem 1rem;
+    color: var(--color-brown-dark);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    transition: border-color 200ms ease, box-shadow 200ms ease;
+  }
+
+  select:focus,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--color-terracotta);
+    box-shadow: 0 0 0 3px rgb(185 104 69 / 0.15);
+  }
+
+  select:hover,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):hover,
+  textarea:hover {
+    border-color: var(--color-terracotta);
+  }
+
+  select {
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236B422F' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1.1rem;
+    padding-right: 2.5rem;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    border: 1.5px solid var(--color-beige);
+    border-radius: 0.25rem;
+    background-color: #fff;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  input[type="radio"] {
+    border-radius: 50%;
+  }
+
+  input[type="checkbox"]:checked,
+  input[type="radio"]:checked {
+    background-color: var(--color-terracotta);
+    border-color: var(--color-terracotta);
+  }
+
+  input[type="checkbox"]:checked::after {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 1px;
+    width: 5px;
+    height: 9px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
+  input[type="radio"]:checked::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #fff;
+    transform: translate(-50%, -50%);
+  }
+
+  input[type="checkbox"]:focus,
+  input[type="radio"]:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgb(185 104 69 / 0.15);
+  }
+
+  ::placeholder {
+    color: rgb(107 66 47 / 0.4);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     * {
       animation-duration: 0.01ms !important;
@@ -30,7 +127,6 @@
     }
   }
 }
-
 
 /* Storefront motion is opt-in through the system motion preference. */
 .home-hero {
