@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { ArrowDown, ArrowUpRight, Pause, Play } from 'lucide-react';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import WhatsAppButton from '../common/WhatsAppButton';
 import { galleryPizzaImages } from '../../lib/pizzaImages';
@@ -19,11 +19,9 @@ export default function HomeHero({ businessInfo, offersDelivery }: {
   businessInfo: BusinessInfo | null;
   offersDelivery: boolean;
 }) {
-  const [pausedOffset, setPausedOffset] = useState<number | null>(null);
   const hero = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: hero, offset: ['start start', 'end start'] });
   const galleryOffset = useTransform(scrollYProgress, [0, 1], [0, 42]);
-  const paused = pausedOffset !== null;
 
   return (
     <section ref={hero} className="home-hero relative isolate overflow-hidden pt-16 text-white-warm sm:pt-20">
@@ -79,7 +77,7 @@ export default function HomeHero({ businessInfo, offersDelivery }: {
           transition={{ duration: 0.85, ease: entrance }}
           className="relative min-w-0"
         >
-          <motion.div className="pizza-gallery" data-paused={paused} style={{ y: pausedOffset ?? galleryOffset }}>
+          <motion.div className="pizza-gallery" style={{ y: galleryOffset }}>
             {gallery.map(({ slug, label, className }, index) => (
               <figure key={slug} className={`pizza-gallery-tile ${className}`}>
                 <img src={galleryPizzaImages[slug]} alt="" width={720} height={720}
@@ -88,14 +86,6 @@ export default function HomeHero({ businessInfo, offersDelivery }: {
               </figure>
             ))}
           </motion.div>
-          <button
-            type="button"
-            className="gallery-control"
-            aria-label={paused ? 'Reanudar animación de las fotos' : 'Pausar animación de las fotos'}
-            onClick={() => setPausedOffset(previous => previous === null ? galleryOffset.get() : null)}
-          >
-            {paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
-          </button>
         </motion.div>
       </div>
     </section>
