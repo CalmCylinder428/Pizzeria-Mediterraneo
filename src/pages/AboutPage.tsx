@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import KitchenMark from '../components/common/KitchenMark';
 import ScrollReveal from '../components/common/ScrollReveal';
 import pizzaPhoto from '../assets/pizzeria-hero.webp';
@@ -11,14 +11,12 @@ const kitchen = [
 ] as const;
 
 export default function AboutPage() {
-  const reduceMotion = useReducedMotion();
-
   return (
     <div className="min-h-screen bg-white-warm pt-16 sm:pt-20">
       <section className="grid bg-cream lg:grid-cols-2">
         <div className="flex items-center px-5 py-14 sm:px-12 lg:py-24 xl:px-20">
           <motion.div
-            initial={reduceMotion ? false : { opacity: 0, x: -24 }}
+            initial={{ opacity: 0, x: -24 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.65, ease: 'easeOut' }}
             className="max-w-xl"
@@ -29,26 +27,27 @@ export default function AboutPage() {
             </p>
           </motion.div>
         </div>
-        <motion.div
-          initial={reduceMotion ? false : { clipPath: 'inset(0 0 0 14%)' }}
-          animate={{ clipPath: 'inset(0 0 0 0%)' }}
-          transition={{ duration: 0.7, ease: 'easeOut' }}
-          className="relative min-h-64 overflow-hidden sm:min-h-80"
-        >
-          <img src={pizzaPhoto} alt="Pizza artesanal recién horneada" className="absolute inset-0 size-full object-cover" />
-        </motion.div>
+        <div className="relative min-h-64 overflow-hidden sm:min-h-80">
+          <motion.img
+            src={pizzaPhoto}
+            alt="Pizza artesanal recién horneada"
+            animate={{ scale: [1, 1.06, 1] }}
+            transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute inset-0 size-full object-cover"
+          />
+        </div>
       </section>
 
       <section className="mx-auto max-w-7xl px-5 py-16 sm:px-12 sm:py-20">
         <ScrollReveal className="mb-10 max-w-2xl">
-          <h2 className="mb-4 font-serif text-3xl font-bold sm:text-4xl">Así hacemos nuestras pizzas</h2>
+          <h2 className="mb-4 font-serif text-4xl font-bold leading-tight sm:text-5xl">Así hacemos nuestras pizzas</h2>
           <p className="leading-relaxed text-brown-cafe">Desde que preparamos la masa hasta que la pizza sale del horno, cuidamos los detalles que se notan al probarla.</p>
         </ScrollReveal>
         <div className="grid gap-4 md:grid-cols-3">
           {kitchen.map((item, index) => (
-            <ScrollReveal key={item.subject} delay={reduceMotion ? 0 : index * 0.1} className="h-full">
+            <ScrollReveal key={item.subject} delay={index * 0.1} className="h-full">
               <article className="group h-full rounded-sm bg-cream p-6 transition-colors hover:bg-beige/65">
-                <div className="mb-4 text-brown-cafe transition-transform duration-300 motion-safe:group-hover:-translate-y-1">
+                <div className="mb-4 text-brown-cafe transition-transform duration-300 group-hover:-translate-y-1">
                   <KitchenMark subject={item.subject} />
                 </div>
                 <h3 className="mb-2 font-serif text-xl font-semibold">{item.title}</h3>
