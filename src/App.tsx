@@ -8,6 +8,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import ScrollToTop from './components/common/ScrollToTop';
+import FloatingPizzas from './components/common/FloatingPizzas';
 import HomePage from './pages/HomePage';
 import MenuPage from './pages/MenuPage';
 import CartPage from './pages/CartPage';
@@ -27,6 +28,7 @@ const SettingsPage = lazy(() => import('./pages/admin/SettingsPage'));
 function PublicLayout() {
   return (
     <>
+      <FloatingPizzas />
       <Navbar />
       <main className="min-h-screen">
         <Outlet />
