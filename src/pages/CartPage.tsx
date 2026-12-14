@@ -14,13 +14,13 @@ export default function CartPage() {
       <div className="min-h-screen bg-cream pt-24 sm:pt-28 pb-16 flex items-center justify-center">
         <div className="text-center px-4">
           <ShoppingCart size={64} className="mx-auto mb-6 text-brown-dark/20" />
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-brown-dark mb-3">
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold leading-tight text-brown-dark mb-3">
             Tu carrito está vacío
           </h1>
-          <p className="text-brown-dark/60 mb-8">Agrega productos desde nuestro menú</p>
+          <p className="text-brown-cafe mb-8">Agrega productos desde nuestro menú</p>
           <Link
             to="/menu"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-terracotta text-white rounded-full font-medium hover:bg-terracotta/90 transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-brown-cafe text-white rounded-full font-medium hover:bg-brown-dark transition-colors"
           >
             <ArrowLeft size={18} />
             Ver Menú
@@ -33,7 +33,7 @@ export default function CartPage() {
   return (
     <div className="min-h-screen bg-cream pt-24 sm:pt-28 pb-16">
       <div className="max-w-3xl mx-auto px-4 sm:px-6">
-        <h1 className="font-serif text-2xl sm:text-3xl font-bold text-brown-dark mb-8">
+        <h1 className="font-serif text-3xl sm:text-4xl font-bold leading-tight text-brown-dark mb-8">
           Tu Carrito ({itemCount} {itemCount === 1 ? 'producto' : 'productos'})
         </h1>
 
@@ -53,7 +53,7 @@ export default function CartPage() {
 
               <div className="flex-1 min-w-0">
                 <h3 className="font-serif font-semibold text-brown-dark truncate">{item.product.name}</h3>
-                <p className="text-sm text-brown-dark/50">{item.size.name}</p>
+                <p className="text-sm text-brown-cafe">{item.size.name}</p>
                 <p className="text-terracotta font-bold mt-1">{formatPrice(item.size.price)}</p>
 
                 <div className="flex items-center justify-between mt-3">
@@ -95,10 +95,10 @@ export default function CartPage() {
         </div>
 
         <div className="bg-white rounded-xl p-5 sm:p-6 shadow-sm border border-beige/30">
-          <label className="mb-5 block text-sm font-medium">
+          <label className="mb-5 block text-sm font-medium text-brown-dark">
             Observaciones del pedido
             <textarea value={notes} maxLength={500} rows={2} onChange={event => setNotes(event.target.value)}
-              className="mt-2 w-full rounded-lg border border-beige p-3 focus-visible:outline-terracotta" />
+              className="mt-2 w-full rounded-lg border border-beige p-3 text-brown-dark focus-visible:outline-terracotta" />
           </label>
           <div className="flex items-center justify-between mb-6">
             <span className="text-lg font-medium text-brown-dark">Subtotal</span>
@@ -108,14 +108,14 @@ export default function CartPage() {
           <div className="flex flex-col sm:flex-row gap-3">
             <Link
               to="/menu"
-              className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 border-2 border-beige text-brown-dark/70 rounded-full font-medium hover:bg-beige/30 transition-colors"
+              className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 border-2 border-beige text-brown-dark rounded-full font-medium hover:bg-beige/30 transition-colors"
             >
               <ArrowLeft size={18} />
               Seguir Comprando
             </Link>
             <Link
               to="/checkout"
-              className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 bg-terracotta text-white rounded-full font-medium hover:bg-terracotta/90 transition-colors shadow-sm"
+              className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 bg-brown-cafe text-white rounded-full font-medium hover:bg-brown-dark transition-colors shadow-sm"
             >
               Finalizar Pedido
               <ArrowRight size={18} />
