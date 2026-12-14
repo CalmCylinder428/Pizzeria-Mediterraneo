@@ -315,3 +315,38 @@
   from { transform: scale(1); }
   to { transform: translate(-3%, 4%) scale(1.15); }
 }
+
+.floating-pizzas {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.floating-pizza {
+  position: absolute;
+  font-size: var(--size, 20px);
+  opacity: 0.12;
+  left: var(--start-x);
+  top: var(--start-y);
+  animation: pizza-float var(--duration, 20s) var(--delay, 0s) linear infinite;
+  filter: drop-shadow(0 2px 4px rgb(107 66 47 / 0.15));
+}
+
+@keyframes pizza-float {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  5% {
+    opacity: 0.12;
+  }
+  90% {
+    opacity: 0.12;
+  }
+  100% {
+    transform: translate(calc(var(--end-x) - var(--start-x)), calc(var(--end-y) - var(--start-y))) rotate(360deg);
+    opacity: 0;
+  }
+}
