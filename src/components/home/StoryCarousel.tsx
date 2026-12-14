@@ -1,6 +1,3 @@
-import { useState } from 'react';
-import { useReducedMotion } from 'framer-motion';
-import { Pause, Play } from 'lucide-react';
 import { galleryPizzaImages, getPizzaImage } from '../../lib/pizzaImages';
 
 const columns = [
@@ -17,11 +14,8 @@ const columns = [
 ];
 
 export default function StoryCarousel() {
-  const [paused, setPaused] = useState(false);
-  const reduceMotion = useReducedMotion();
-
   return (
-    <div className="story-carousel relative min-w-0 overflow-hidden bg-brown-dark" data-paused={paused}>
+    <div className="story-carousel relative min-w-0 overflow-hidden bg-brown-dark">
       <div className="grid grid-cols-2 gap-3 px-3 sm:gap-4 sm:px-4" role="group" aria-label="Fotos de nuestras pizzas">
         {columns.map((photos, column) => (
           <div className="story-carousel-track" key={column}>
@@ -36,14 +30,6 @@ export default function StoryCarousel() {
           </div>
         ))}
       </div>
-      {!reduceMotion && (
-        <button type="button" className="absolute top-3 right-3 z-10 grid size-10 cursor-pointer place-items-center rounded-full border border-cream/50 bg-brown-dark text-cream transition-colors hover:bg-cream hover:text-brown-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream"
-          aria-label={paused ? 'Reanudar carrusel de fotos' : 'Pausar carrusel de fotos'}
-          onClick={() => setPaused(previous => !previous)}
-        >
-          {paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
-        </button>
-      )}
     </div>
   );
 }

@@ -378,13 +378,24 @@
   .story-carousel { --story-gap: 1rem; }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .story-carousel-track { animation: story-carousel-down 27s linear infinite; }
-  .story-carousel-track:nth-child(2) { animation-delay: -9s; }
-  .story-carousel[data-paused="true"] .story-carousel-track { animation-play-state: paused; }
+/* The carousel keeps a steady loop on both desktop and mobile. */
+.story-carousel-track {
+  animation: story-carousel-down 22s linear infinite;
+}
 
-  @keyframes story-carousel-down {
-    from { transform: translateY(-50%); }
-    to { transform: translateY(0); }
+.story-carousel-track:nth-child(2) {
+  animation-direction: reverse;
+  animation-delay: -7s;
+}
+
+@keyframes story-carousel-down {
+  from { transform: translateY(-50%); }
+  to { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-carousel .story-carousel-track {
+    animation-duration: 34s !important;
+    animation-iteration-count: infinite !important;
   }
 }
