@@ -12,8 +12,8 @@ export default function ContactPage() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6">
         <ScrollReveal>
           <div className="text-center mb-12">
-            <h1 className="font-serif text-3xl sm:text-4xl font-bold text-brown-dark mb-3">Contacto</h1>
-            <p className="text-brown-dark/60 max-w-xl mx-auto">
+            <h1 className="font-serif text-4xl sm:text-5xl font-bold leading-tight text-brown-dark mb-3">Contacto</h1>
+            <p className="text-brown-cafe max-w-xl mx-auto">
               Estamos para servirte. Contáctanos por cualquiera de estos medios.
             </p>
           </div>
@@ -30,7 +30,7 @@ export default function ContactPage() {
                     <Phone size={20} className="text-terracotta" />
                   </div>
                   <div>
-                    <p className="text-sm text-brown-dark/50">Teléfono</p>
+                    <p className="text-sm text-brown-cafe">Teléfono</p>
                     <p className="font-medium text-brown-dark">{businessInfo?.phone ?? '0982710165'}</p>
                   </div>
                 </div>
@@ -41,17 +41,17 @@ export default function ContactPage() {
                       <MapPin size={20} className="text-terracotta" />
                     </div>
                     <div>
-                      <p className="text-sm text-brown-dark/50">Dirección</p>
+                      <p className="text-sm text-brown-cafe">Dirección</p>
                       <p className="font-medium text-brown-dark">{businessInfo.address}</p>
                     </div>
                   </div>
                 )}
 
-                {businessInfo?.description && <p>{businessInfo.description}</p>}
+                {businessInfo?.description && <p className="text-brown-cafe">{businessInfo.description}</p>}
                 <div>
-                  <h3 className="font-semibold">Delivery y retiro</h3>
-                  <p>Retiro de pedidos en el local.</p>
-                  {delivery?.is_available && <p>Delivery {delivery.estimated_time && `· ${delivery.estimated_time}`}{delivery.zone_description && ` · ${delivery.zone_description}`}</p>}
+                  <h3 className="font-semibold text-brown-dark">Delivery y retiro</h3>
+                  <p className="text-brown-cafe">Retiro de pedidos en el local.</p>
+                  {delivery?.is_available && <p className="text-brown-cafe">Delivery {delivery.estimated_time && `· ${delivery.estimated_time}`}{delivery.zone_description && ` · ${delivery.zone_description}`}</p>}
                 </div>
                 <div className="pt-4">
                   <WhatsAppButton businessInfo={businessInfo} size="lg" className="w-full justify-center" />
@@ -78,7 +78,7 @@ export default function ContactPage() {
                   {Object.entries(hours).map(([day, h]) => (
                     <div key={day} className="flex items-center justify-between py-1.5 border-b border-beige/30 last:border-0">
                       <span className="font-medium text-brown-dark text-sm">{DAY_LABELS[day]}</span>
-                      <span className={`text-sm ${h.is_open ? 'text-brown-dark/70' : 'text-brown-dark/30'}`}>
+                      <span className={`text-sm ${h.is_open ? 'text-brown-cafe' : 'text-brown-dark/30'}`}>
                         {h.is_open ? `${h.open} - ${h.close}` : 'Cerrado'}
                       </span>
                     </div>
