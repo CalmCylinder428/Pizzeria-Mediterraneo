@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { ArrowLeft, CheckCircle, CreditCard, Loader2, MapPin, Package, ShoppingBag, Truck, User } from 'lucide-react';
+import { ArrowLeft, Check, CheckCircle, ChevronDown, CreditCard, Loader2, MapPin, Package, ShoppingBag, Truck, User } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { useCart } from '../context/CartContext';
@@ -69,6 +69,95 @@ function SectionCard({ children, index, icon: Icon, title }: {
       </div>
       {children}
     </motion.section>
+  );
+}
+
+interface SelectOption {
+  value: string;
+  label: string;
+  disabled?: boolean;
+}
+
+function CustomSelect({ name, value, onChange, options, label }: {
+  name?: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: SelectOption[];
+  label: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const selected = options.find(o => o.value === value);
+
+  useEffect(() => {
+    function handleClick(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    }
+    if (open) document.addEventListener('mousedown', handleClick);
+    return () => document.removeEventListener('mousedown', handleClick);
+  }, [open]);
+
+  return (
+    <div className="block text-sm font-medium text-brown-dark/80">
+      {label}
+      {name && <input type="hidden" name={name} value={value} />}
+      <div ref={ref} className="relative mt-1.5">
+        <button
+          type="button"
+          onClick={() => setOpen(o => !o)}
+          className="flex w-full items-center justify-between rounded-xl border-2 border-beige/80 bg-white px-4 py-3 text-left text-brown-dark shadow-sm transition-all duration-300 focus-visible:border-terracotta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta/20"
+        >
+          <span>{selected?.label}</span>
+          <ChevronDown size={18} className={`text-terracotta transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
+        </button>
+        <AnimatePresence>
+          {open && (
+            <motion.ul
+              initial={{ opacity: 0, y: -8, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.97 }}
+              transition={{ duration: 0.2, ease: entrance }}
+              className="absolute z-30 mt-2 w-full overflow-hidden rounded-xl border-2 border-beige/60 bg-white shadow-xl shadow-brown-dark/10"
+            >
+              {options.map(option => (
+                <li key={option.value}>
+                  <button
+                    type="button"
+                    disabled={option.disabled}
+                    onClick={() => { onChange(option.value); setOpen(false); }}
+                    className={`flex w-full items-center justify-between px-4 py-3 text-left text-sm transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-40 ${
+                      option.value === value
+                        ? 'bg-terracotta/10 font-semibold text-terracotta'
+                        : 'text-brown-dark hover:bg-cream'
+                    }`}
+                  >
+                    <span>{option.label}</span>
+                    {option.value === value && <Check size={16} className="text-terracotta" />}
+                  </button>
+                </li>
+              ))}
+            </motion.ul>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
+
+function PaymentSelect() {
+  const [payment, setPayment] = useState('cash');
+  return (
+    <CustomSelect
+      name="payment_method"
+      label="Método de pago"
+      value={payment}
+      onChange={setPayment}
+      options={[
+        { value: 'cash', label: 'Efectivo' },
+        { value: 'transfer', label: 'Transferencia coordinada con el local' },
+        { value: 'card', label: 'Tarjeta al recibir o retirar' },
+      ]}
+    />
   );
 }
 
@@ -228,12 +317,15 @@ export default function CheckoutPage() {
           </SectionCard>
 
           <SectionCard index={1} icon={mode === 'delivery' ? Truck : Package} title="Modalidad de entrega">
-            <label className="block text-sm font-medium text-brown-dark/80">Cómo recibís tu pedido
-              <select className={field} value={mode} onChange={event => setMode(event.target.value as DeliveryMode)}>
-                <option value="pickup">Retiro en local</option>
-                <option value="delivery" disabled={settingsLoading || !delivery?.is_available}>Delivery</option>
-              </select>
-            </label>
+            <CustomSelect
+              label="Cómo recibís tu pedido"
+              value={mode}
+              onChange={v => setMode(v as DeliveryMode)}
+              options={[
+                { value: 'pickup', label: 'Retiro en local' },
+                { value: 'delivery', label: 'Delivery', disabled: settingsLoading || !delivery?.is_available },
+              ]}
+            />
             <AnimatePresence>
               {mode === 'delivery' && (
                 <motion.div
@@ -256,13 +348,7 @@ export default function CheckoutPage() {
           </SectionCard>
 
           <SectionCard index={2} icon={CreditCard} title="Pago y observaciones">
-            <label className="block text-sm font-medium text-brown-dark/80">Método de pago
-              <select className={field} name="payment_method">
-                <option value="cash">Efectivo</option>
-                <option value="transfer">Transferencia coordinada con el local</option>
-                <option value="card">Tarjeta al recibir o retirar</option>
-              </select>
-            </label>
+            <PaymentSelect />
             <label className="block text-sm font-medium text-brown-dark/80">Observaciones
               <textarea className={`${field} resize-none`} rows={3} maxLength={500} value={notes} onChange={event => setNotes(event.target.value)} placeholder="Instrucciones especiales, alergias, etc." />
             </label>
