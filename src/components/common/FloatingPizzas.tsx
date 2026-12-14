@@ -1,12 +1,19 @@
 const pizzas = [
-  { id: 1, size: 28, duration: 18, delay: 0, startX: -5, startY: 8, endX: 105, endY: 85 },
-  { id: 2, size: 22, duration: 22, delay: 3, startX: 105, startY: 15, endX: -5, endY: 70 },
-  { id: 3, size: 32, duration: 25, delay: 7, startX: 10, startY: 105, endX: 90, endY: -5 },
-  { id: 4, size: 20, duration: 20, delay: 11, startX: 95, startY: 105, endX: 5, endY: -5 },
-  { id: 5, size: 26, duration: 28, delay: 5, startX: -5, startY: 50, endX: 105, endY: 20 },
-  { id: 6, size: 30, duration: 24, delay: 14, startX: 50, startY: -5, endX: 40, endY: 105 },
-  { id: 7, size: 24, duration: 19, delay: 9, startX: 105, startY: 60, endX: -5, endY: 30 },
-  { id: 8, size: 28, duration: 26, delay: 17, startX: -5, startY: 90, endX: 105, endY: 10 },
+  // Borde izquierdo: bajan por el lado izquierdo
+  { id: 1, size: 30, duration: 16, delay: 0, startX: 2, startY: -5, endX: 3, endY: 105 },
+  { id: 2, size: 24, duration: 20, delay: 8, startX: 5, startY: 105, endX: 4, endY: -5 },
+  // Borde derecho: suben por el lado derecho
+  { id: 3, size: 28, duration: 18, delay: 3, startX: 95, startY: 105, endX: 96, endY: -5 },
+  { id: 4, size: 26, duration: 22, delay: 12, startX: 93, startY: -5, endX: 94, endY: 105 },
+  // Borde superior: cruzan por arriba
+  { id: 5, size: 22, duration: 14, delay: 5, startX: -5, startY: 3, endX: 105, endY: 5 },
+  { id: 6, size: 32, duration: 19, delay: 15, startX: 105, startY: 6, endX: -5, endY: 4 },
+  // Borde inferior: cruzan por abajo
+  { id: 7, size: 26, duration: 17, delay: 7, startX: -5, startY: 92, endX: 105, endY: 94 },
+  { id: 8, size: 28, duration: 21, delay: 11, startX: 105, startY: 95, endX: -5, endY: 93 },
+  // Esquinas: diagonales cortas por las esquinas
+  { id: 9, size: 20, duration: 15, delay: 4, startX: -3, startY: -3, endX: 12, endY: 12 },
+  { id: 10, size: 22, duration: 16, delay: 10, startX: 103, startY: -3, endX: 88, endY: 12 },
 ];
 
 export default function FloatingPizzas() {
