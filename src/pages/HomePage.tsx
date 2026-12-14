@@ -1,10 +1,9 @@
 import { Link } from 'react-router-dom';
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import { useRef } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import WhatsAppButton from '../components/common/WhatsAppButton';
 import KitchenMark from '../components/common/KitchenMark';
 import ScrollReveal from '../components/common/ScrollReveal';
+import HomeHero from '../components/home/HomeHero';
 import { useProducts } from '../hooks/useProducts';
 import ProductCard from '../components/menu/ProductCard';
 import PromotionCard from '../components/menu/PromotionCard';
@@ -12,173 +11,121 @@ import { usePromotions } from '../hooks/usePromotions';
 import { useBusinessSettings } from '../hooks/useBusinessSettings';
 import pizzaPhoto from '../assets/pizzeria-hero.webp';
 
+const kitchen = [
+  { mark: 'recipe', title: 'Masa hecha a mano', text: 'Una base suave por dentro, con un borde que cruje al salir del horno.' },
+  { mark: 'basil', title: 'Ingredientes frescos', text: 'Cada combinación está pensada para que se distinga el sabor de cada ingrediente.' },
+  { mark: 'oven', title: 'Cocción al horno', text: 'El calor intenso dora la masa y funde el queso de cada pizza.' },
+] as const;
+
 export default function HomePage() {
-  const reduceMotion = useReducedMotion();
-  const hero = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: hero, offset: ['start start', 'end start'] });
-  const photoOffset = useTransform(scrollYProgress, [0, 1], ['0%', '13%']);
-  const photoScale = useTransform(scrollYProgress, [0, 1], [1.04, 1.14]);
-  const { products } = useProducts();
-  const { promotions, loading: promotionsLoading, error: promotionsError } = usePromotions();
+  const { products, loading: productsLoading, error: productsError } = useProducts();
+  const { promotions } = usePromotions();
   const { businessInfo, delivery } = useBusinessSettings();
-  const featured = products.filter(p => p.is_featured).slice(0, 3);
-  const display = featured.length > 0 ? featured : products.slice(0, 3);
+  const featured = products.filter(product => product.is_featured);
+  const display = (featured.length ? featured : products).slice(0, 3);
 
   return (
     <>
-      {/* Hero */}
-      <section ref={hero} className="relative isolate flex min-h-[100svh] items-center justify-center overflow-hidden bg-brown-dark">
-        <motion.div
-          data-hero-photo
-          className="pointer-events-none absolute inset-x-0 -top-[18%] h-[136%]"
-          style={reduceMotion ? undefined : { y: photoOffset, scale: photoScale }}
-        >
-          <img src={pizzaPhoto} alt="" fetchPriority="high" className="size-full object-cover" />
-        </motion.div>
-        <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-black/55 via-brown-dark/60 to-brown-dark/85" />
-        <div className="relative mx-auto max-w-4xl px-4 pb-26 pt-24 text-center">
-          <motion.h1
-            className="font-serif text-4xl sm:text-5xl md:text-7xl font-bold text-white mb-6 leading-tight"
-            initial={reduceMotion ? false : { x: '-100vw' }}
-            animate={{ x: '0vw' }}
-            transition={{ duration: 1.15, ease: [0.22, 0.72, 0.22, 1] }}
-          >
-            Pizzería<br />Mediterráneo
-          </motion.h1>
-          <motion.p
-            className="text-lg sm:text-xl text-white/90 mb-8 max-w-2xl mx-auto leading-relaxed"
-            initial={reduceMotion ? false : { opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: reduceMotion ? 0 : 0.2 }}
-          >
-            Auténtica pizza artesanal con ingredientes selectos y recetas de la tradición italiana.
-            Una experiencia gastronómica que despierta los sentidos.
-          </motion.p>
+      <HomeHero businessInfo={businessInfo} offersDelivery={Boolean(delivery?.is_available)} />
 
-          <motion.div
-            initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: reduceMotion ? 0 : 0.38 }}
-            className="flex flex-col sm:flex-row items-center justify-center gap-4"
-          >
-            <Link
-              to="/menu"
-              className="inline-flex items-center gap-2 px-8 py-4 bg-terracotta hover:bg-terracotta/90 text-white font-medium rounded-full shadow-lg hover:shadow-xl transition-all duration-300 text-lg"
-            >
-              Explorar Menú
-              <ArrowRight size={20} />
+      <section className="bg-cream px-5 py-14 sm:px-10 sm:py-20">
+        <div className="mx-auto max-w-7xl">
+          <ScrollReveal className="mb-8 flex flex-wrap items-end justify-between gap-4 sm:mb-10">
+            <div>
+              <h2 className="font-serif text-4xl leading-tight text-brown-dark sm:text-5xl">Las favoritas de la casa</h2>
+              <p className="mt-3 text-brown-cafe">Elegí tu pizza y pedila en el tamaño que prefieras.</p>
+            </div>
+            <Link to="/menu" className="store-action store-action-outline group">
+              Ver todo el menú <ArrowUpRight size={18} aria-hidden="true" />
             </Link>
-            <WhatsAppButton size="lg" businessInfo={businessInfo} />
-          </motion.div>
-        </div>
-
-        <a href="#nuestra-cocina" className="absolute bottom-6 inline-flex items-center gap-2 rounded-full border border-cream/40 px-4 py-2 text-sm font-medium text-cream transition-colors hover:bg-cream hover:text-brown-dark focus-visible:outline-2 focus-visible:outline-cream">
-          Nuestra cocina <ArrowRight size={16} className="rotate-90" aria-hidden="true" />
-        </a>
-      </section>
-
-      {/* Features */}
-      <section id="nuestra-cocina" className="scroll-mt-20 bg-white-warm py-16 sm:py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <ScrollReveal>
-            <h2 className="mb-10 text-center font-serif text-4xl font-bold">Nuestra cocina</h2>
           </ScrollReveal>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-6">
-            {[
-              { subject: 'oven' as const, title: 'Horno Artesanal', desc: 'Cocción perfecta en horno tradicional para una masa crujiente por fuera y suave por dentro.' },
-              { subject: 'basil' as const, title: 'Ingredientes Selectos', desc: 'Solo utilizamos ingredientes de primera calidad, frescos y cuidadosamente seleccionados.' },
-              { subject: 'recipe' as const, title: 'Recetas Italianas', desc: 'Recetas auténticas transmitidas de generación en generación desde la tradición italiana.' },
-            ].map((feat, i) => (
-              <ScrollReveal key={feat.title} delay={i * 0.15}>
-                <div className="group h-full border-t border-brown-cafe/25 px-2 py-6 md:px-4">
-                  <div className="mb-4 text-brown-cafe transition-transform duration-300 motion-safe:group-hover:-translate-y-1">
-                    <KitchenMark subject={feat.subject} />
-                  </div>
-                  <h3 className="font-serif text-xl font-semibold text-brown-dark mb-3">{feat.title}</h3>
-                  <p className="text-brown-dark/60 leading-relaxed">{feat.desc}</p>
-                </div>
-              </ScrollReveal>
-            ))}
-          </div>
-          <div className="mt-7 text-center"><Link className="font-medium text-brown-cafe underline" to="/nosotros">Conoce Pizzería Mediterráneo</Link></div>
-        </div>
-      </section>
-
-      {/* Featured Products */}
-      {display.length > 0 && (
-        <section className="py-16 sm:py-24 bg-cream">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <ScrollReveal>
-              <div className="text-center mb-12">
-                <h2 className="font-serif text-3xl sm:text-4xl font-bold text-brown-dark mb-4">
-                  Nuestras Favoritas
-                </h2>
-                <p className="text-brown-dark/60 max-w-xl mx-auto">
-                  Descubre las pizzas más pedidas por nuestros clientes
-                </p>
-              </div>
-            </ScrollReveal>
-            <div className="grid auto-rows-fr grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-              {display.map((product, i) => (
-                <ScrollReveal key={product.id} delay={i * 0.1} className="h-full">
+          {productsLoading ? (
+            <div role="status" aria-label="Cargando pizzas" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {Array.from({ length: 3 }, (_, index) => (
+                <div key={index} className="aspect-[4/5] rounded-2xl bg-beige/60 motion-safe:animate-pulse" />
+              ))}
+            </div>
+          ) : productsError ? (
+            <p role="status" className="text-brown-cafe">{productsError}</p>
+          ) : display.length ? (
+            <div className="grid auto-rows-fr gap-5 sm:grid-cols-2 lg:grid-cols-3 sm:gap-7">
+              {display.map((product, index) => (
+                <ScrollReveal key={product.id} delay={index * 0.09} className="h-full">
                   <ProductCard product={product} />
                 </ScrollReveal>
               ))}
             </div>
+          ) : <p className="text-brown-cafe">Por ahora no hay pizzas disponibles.</p>}
+        </div>
+      </section>
+
+      <section id="nuestra-cocina" className="scroll-mt-20 bg-white-warm px-5 py-14 sm:px-10 sm:py-20">
+        <div className="mx-auto grid max-w-7xl items-center gap-9 lg:grid-cols-[1.04fr_0.96fr] lg:gap-16">
+          <ScrollReveal>
+            <div className="group relative aspect-[6/5] overflow-hidden rounded-tl-[4rem] rounded-br-[4rem] bg-brown-dark sm:aspect-[5/4]">
+              <img src={pizzaPhoto} alt="Pizza artesanal con borde dorado" loading="lazy" decoding="async"
+                className="size-full object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105" />
+            </div>
+          </ScrollReveal>
+          <div>
             <ScrollReveal>
-              <div className="text-center mt-12">
-                <Link
-                  to="/menu"
-                  className="inline-flex items-center gap-2 px-6 py-3 border-2 border-terracotta text-terracotta hover:bg-terracotta hover:text-white font-medium rounded-full transition-all duration-300"
-                >
-                  Ver Menú Completo
-                  <ArrowRight size={18} />
-                </Link>
-              </div>
+              <h2 className="font-serif text-4xl leading-tight sm:text-5xl">Nuestra cocina</h2>
             </ScrollReveal>
+            <div className="mt-5 divide-y divide-brown-cafe/20 border-y border-brown-cafe/20">
+              {kitchen.map(({ mark, title, text }, index) => (
+                <ScrollReveal key={mark} delay={index * 0.08}>
+                  <div className="group flex items-start gap-4 py-4">
+                    <div className="text-brown-cafe transition-transform motion-safe:group-hover:-rotate-6">
+                      <KitchenMark subject={mark} />
+                    </div>
+                    <div>
+                      <h3 className="font-serif text-xl font-semibold">{title}</h3>
+                      <p className="mt-1 text-sm leading-relaxed text-brown-cafe sm:text-base">{text}</p>
+                    </div>
+                  </div>
+                </ScrollReveal>
+              ))}
+            </div>
+            <Link to="/nosotros" className="store-action store-action-outline group mt-7">
+              Conocé nuestra historia <ArrowUpRight size={18} aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {promotions.length > 0 && (
+        <section className="bg-beige/60 px-5 py-14 sm:px-10 sm:py-20">
+          <div className="mx-auto max-w-7xl">
+            <ScrollReveal className="mb-7 flex flex-wrap items-center justify-between gap-4">
+              <h2 className="font-serif text-4xl sm:text-5xl">Promociones</h2>
+              <Link to="/promociones" className="store-action store-action-outline group">
+                Ver promociones <ArrowUpRight size={18} aria-hidden="true" />
+              </Link>
+            </ScrollReveal>
+            <div className="grid gap-5 md:grid-cols-2">
+              {promotions.slice(0, 2).map(promotion => (
+                <ScrollReveal key={promotion.id}><PromotionCard promotion={promotion} /></ScrollReveal>
+              ))}
+            </div>
           </div>
         </section>
       )}
 
-      <section className="bg-white-warm px-4 py-16">
-        <div className="mx-auto max-w-6xl">
-          <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
-            <h2 className="font-serif text-3xl font-bold">Promociones</h2>
-            <Link className="font-medium text-brown-cafe underline" to="/promociones">Ver promociones</Link>
-          </div>
-          {promotionsLoading ? <p role="status">Cargando promociones…</p>
-            : promotionsError ? <p role="alert">{promotionsError}</p>
-            : promotions.length ? (
-              <div className="grid gap-5 md:grid-cols-2">
-                {promotions.slice(0, 2).map(promotion => <PromotionCard key={promotion.id} promotion={promotion} />)}
-              </div>
-            ) : <p>No hay promociones vigentes en este momento.</p>}
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="py-16 sm:py-24 bg-brown-dark text-white">
-        <div className="max-w-4xl mx-auto px-4 text-center">
-          <ScrollReveal>
-            <h2 className="font-serif text-3xl sm:text-4xl font-bold mb-6">
-              Delivery, retiro y contacto
-            </h2>
-            <p className="text-cream/70 text-lg mb-8 max-w-xl mx-auto">
-              {delivery?.is_available ? 'Haz tu pedido para delivery o retiro en el local.' : 'Haz tu pedido para retiro en el local.'}
-              {' '}<Link to="/contacto" className="underline">Consulta nuestros horarios.</Link>
+      <section className="bg-cream px-5 py-12 sm:px-10 sm:py-16">
+        <ScrollReveal className="mx-auto grid max-w-7xl items-center gap-6 rounded-3xl bg-[#713824] px-6 py-8 text-white-warm sm:px-12 sm:py-10 lg:grid-cols-[1fr_auto]">
+          <div>
+            <h2 className="font-serif text-3xl sm:text-4xl">{delivery?.is_available ? 'Delivery y retiro' : 'Retiro en el local'}</h2>
+            <p className="mt-3 max-w-[48ch] leading-relaxed text-cream">
+              Hacé tu pedido desde el menú o escribinos si querés consultar horarios{delivery?.is_available ? ' y cobertura de delivery.' : '.'}
             </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link
-                to="/menu"
-                className="inline-flex items-center gap-2 px-8 py-4 bg-terracotta hover:bg-terracotta/90 text-white font-medium rounded-full shadow-lg transition-all duration-300"
-              >
-                Hacer Pedido
-                <ArrowRight size={20} />
-              </Link>
-              <WhatsAppButton size="lg" businessInfo={businessInfo} />
-            </div>
-          </ScrollReveal>
-        </div>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link to="/menu" className="store-action store-action-primary group">
+              Hacer un pedido <ArrowUpRight size={18} aria-hidden="true" />
+            </Link>
+            <WhatsAppButton appearance="hero" businessInfo={businessInfo} />
+          </div>
+        </ScrollReveal>
       </section>
     </>
   );

@@ -9,7 +9,7 @@ interface Props {
 
 export default function CatalogImage({ url, alt, fallback }: Props) {
   const [failed, setFailed] = useState<string[]>([]);
-  const localImage = url?.match(/^\/pizzas\/([a-z0-9-]+)\.jpg$/)?.[1];
+  const localImage = url?.match(/^\/pizzas\/([a-z0-9-]+)\.(?:jpe?g|webp|avif)$/)?.[1];
   const primary = localImage ? getPizzaImage(localImage) : url && /^https:\/\//i.test(url) ? url : undefined;
   const src = [primary, fallback].find((source): source is string => !!source && !failed.includes(source));
   return src ? (

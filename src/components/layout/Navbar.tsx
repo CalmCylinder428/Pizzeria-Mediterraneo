@@ -18,13 +18,14 @@ export default function Navbar() {
   const location = useLocation();
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-cream/95 backdrop-blur-sm border-b border-beige/50">
+    <nav aria-label="Navegación principal" className="fixed inset-x-0 top-0 z-50 border-b border-brown-cafe/15 bg-white-warm/95 backdrop-blur-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 sm:h-20">
-          <Link to="/" className="flex items-center gap-2">
-            <span className="text-2xl">🍕</span>
-            <span className="font-serif text-xl sm:text-2xl font-bold text-brown-dark">
-              Mediterráneo
+          <Link to="/" className="group flex shrink-0 items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-brown-cafe">
+            <span aria-hidden="true" className="grid size-9 place-items-center rounded-full border border-brown-cafe bg-brown-cafe font-serif text-xl text-white-warm transition-colors group-hover:bg-white-warm group-hover:text-brown-cafe sm:size-11 sm:text-2xl">M</span>
+            <span className="leading-none">
+              <span className="block text-[0.59rem] font-semibold tracking-[0.18em] text-brown-cafe uppercase">Pizzería</span>
+              <span className="font-serif text-lg font-bold text-brown-dark sm:text-2xl">Mediterráneo</span>
             </span>
           </Link>
 
@@ -33,8 +34,9 @@ export default function Navbar() {
               <Link
                 key={link.to}
                 to={link.to}
-                className={`text-sm font-medium transition-colors hover:text-terracotta ${
-                  location.pathname === link.to ? 'text-terracotta' : 'text-brown-dark/70'
+                aria-current={location.pathname === link.to ? 'page' : undefined}
+                className={`nav-motion-link text-sm font-medium transition-colors hover:text-brown-cafe ${
+                  location.pathname === link.to ? 'text-brown-cafe' : 'text-brown-dark/70'
                 }`}
               >
                 {link.label}
@@ -46,7 +48,7 @@ export default function Navbar() {
             <Link
               aria-label={`Carrito, ${itemCount} productos`}
               to="/carrito"
-              className="relative p-2 text-brown-dark/70 hover:text-terracotta transition-colors"
+              className="relative rounded-full border border-brown-cafe/20 p-2.5 text-brown-dark transition-colors hover:bg-brown-cafe hover:text-white-warm focus-visible:outline-2 focus-visible:outline-brown-cafe"
             >
               <ShoppingCart size={22} />
               <AnimatePresence>
@@ -90,7 +92,7 @@ export default function Navbar() {
                   to={link.to}
                   onClick={() => setIsOpen(false)}
                   className={`block py-2 text-sm font-medium transition-colors ${
-                    location.pathname === link.to ? 'text-terracotta' : 'text-brown-dark/70'
+                    location.pathname === link.to ? 'text-brown-cafe' : 'text-brown-dark/70'
                   }`}
                 >
                   {link.label}
