@@ -7,6 +7,7 @@ import { CartProvider } from './context/CartContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
+import ScrollToTop from './components/common/ScrollToTop';
 import HomePage from './pages/HomePage';
 import MenuPage from './pages/MenuPage';
 import CartPage from './pages/CartPage';
@@ -72,6 +73,7 @@ export default function App() {
                 style: { background: '#30231D', color: '#F5EBDD', borderRadius: '12px' },
               }}
             />
+            <ScrollToTop />
             <Suspense fallback={<p className="p-8" role="status">Cargando…</p>}>
               <Routes>
                 {/* Public */}
