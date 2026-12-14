@@ -49,7 +49,7 @@ export default function SettingsPage() {
   if (loading) return <div className="animate-pulse space-y-4">{[1, 2, 3].map(i => <div key={i} className="h-32 bg-white rounded-xl" />)}</div>;
 
   return (
-    <div className="max-w-2xl space-y-6">
+    <div className="w-full space-y-6">
       <h1 className="text-2xl font-bold text-gray-900">Configuración del Negocio</h1>
 
       <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 space-y-4">
