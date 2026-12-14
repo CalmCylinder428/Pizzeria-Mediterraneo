@@ -93,7 +93,7 @@ export default function AdminPromotionsPage() {
 
   if (editing) {
     return (
-      <div className="max-w-2xl space-y-6">
+      <div className="w-full space-y-6">
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-bold text-gray-900">{editing === 'new' ? 'Nueva Promoción' : 'Editar Promoción'}</h1>
           <button onClick={() => setEditing(null)} className="p-2 text-gray-500"><X size={20} /></button>
@@ -163,9 +163,9 @@ export default function AdminPromotionsPage() {
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 divide-y divide-gray-50">
           {promotions.map(p => (
             <div key={p.id} className="p-4 flex items-center justify-between gap-4">
-              <div>
-                <p className="font-medium text-gray-900">{p.title}</p>
-                {p.description && <p className="text-sm text-gray-500 truncate max-w-md">{p.description}</p>}
+              <div className="min-w-0">
+                <p className="wrap-break-word font-medium text-gray-900">{p.title}</p>
+                {p.description && <p className="text-sm text-gray-600 wrap-break-word">{p.description}</p>}
               </div>
               <div className="flex gap-2 shrink-0">
                 <button onClick={() => toggleActive(p.id, p.is_active)} className={p.is_active ? 'text-green-600' : 'text-gray-300'} title={p.is_active ? 'Desactivar' : 'Activar'}>{p.is_active ? <Eye size={16} /> : <EyeOff size={16} />}</button>

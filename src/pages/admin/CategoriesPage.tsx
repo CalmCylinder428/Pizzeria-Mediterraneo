@@ -58,7 +58,7 @@ export default function CategoriesPage() {
   }
 
   return (
-    <div className="space-y-6 max-w-2xl">
+    <div className="w-full space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-gray-900">Categorías</h1>
         <button onClick={openNew} className="px-4 py-2 bg-terracotta text-white rounded-lg text-sm font-medium hover:bg-terracotta/90 flex items-center gap-2"><Plus size={16} /> Nueva</button>
@@ -86,7 +86,7 @@ export default function CategoriesPage() {
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 divide-y divide-gray-50">
           {categories.map(c => (
             <div key={c.id} className="p-4 flex items-center justify-between gap-4">
-              <div>
+              <div className="min-w-0 wrap-break-word">
                 <p className="font-medium text-gray-900">{c.name}</p>
                 {c.description && <p className="text-sm text-gray-500">{c.description}</p>}
               </div>

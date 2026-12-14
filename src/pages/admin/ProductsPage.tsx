@@ -121,7 +121,7 @@ export default function ProductsPage() {
 
   if (editing) {
     return (
-      <div className="max-w-2xl space-y-6">
+      <div className="w-full space-y-6">
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-bold text-brown-dark">{editing === 'new' ? 'Nuevo Producto' : 'Editar Producto'}</h1>
           <button onClick={() => setEditing(null)} className="p-2 text-brown-cafe/60 hover:text-brown-dark"><X size={20} /></button>
