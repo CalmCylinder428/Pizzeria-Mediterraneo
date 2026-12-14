@@ -6,7 +6,7 @@ export default function PromotionsPage() {
   const { promotions, loading, error } = usePromotions();
   return (
     <div className="pizzeria-ambience min-h-screen bg-cream pt-20 pb-10 sm:pt-28 sm:pb-16">
-      <div className="max-w-6xl mx-auto px-4">
+      <div className="mx-auto max-w-6xl px-3 sm:px-4">
         <ScrollReveal>
           <div className="mb-5 text-center sm:mb-10">
             <h1 className="font-serif text-3xl sm:text-5xl font-bold leading-tight text-brown-dark mb-3">Promociones</h1>
@@ -16,7 +16,7 @@ export default function PromotionsPage() {
         {loading ? <p role="status" className="text-center text-brown-cafe">Cargando promociones…</p>
           : error ? <p role="alert" className="text-center">{error}</p>
           : promotions.length ? (
-            <div className="grid auto-rows-fr gap-3 sm:grid-cols-2 sm:gap-6">
+            <div className="grid auto-rows-fr grid-cols-2 gap-2.5 sm:gap-6">
               {promotions.map(promotion => (
                 <ScrollReveal key={promotion.id} className="h-full"><PromotionCard promotion={promotion} /></ScrollReveal>
               ))}

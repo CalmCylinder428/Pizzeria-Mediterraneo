@@ -109,7 +109,7 @@ export default function HomePage() {
                 Ver promociones <ArrowUpRight size={18} aria-hidden="true" />
               </Link>
             </ScrollReveal>
-            <div className="grid auto-rows-fr gap-3 sm:grid-cols-2 sm:gap-6">
+            <div className="grid auto-rows-fr grid-cols-2 gap-2.5 sm:gap-6">
               {promotions.slice(0, 2).map(promotion => (
                 <ScrollReveal key={promotion.id} className="h-full"><PromotionCard promotion={promotion} /></ScrollReveal>
               ))}
