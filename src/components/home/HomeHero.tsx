@@ -77,7 +77,12 @@ export default function HomeHero({ businessInfo, offersDelivery }: {
           transition={{ duration: 0.85, ease: entrance }}
           className="relative min-w-0"
         >
-          <motion.div className="pizza-gallery" style={{ y: galleryOffset }}>
+          <motion.div
+            className="pizza-gallery"
+            style={{ y: galleryOffset }}
+            animate={{ y: [0, -30, 0, 20, 0] }}
+            transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
+          >
             {gallery.map(({ slug, label, className }, index) => (
               <figure key={slug} className={`pizza-gallery-tile ${className}`}>
                 <img src={galleryPizzaImages[slug]} alt="" width={720} height={720}
