@@ -132,6 +132,7 @@ function OrderCard({ order, expanded, onToggle, onStatusChange }: { order: Order
               </div>
               <div className="mt-2 text-right space-y-1 text-sm">
                 <div className="flex justify-end gap-8"><span className="text-gray-500">Subtotal:</span> <span>{formatPrice(Number(order.subtotal))}</span></div>
+                {Number(order.discount) > 0 && <div className="flex justify-end gap-8"><span className="text-gray-500">Promoción:</span> <span>−{formatPrice(Number(order.discount))}</span></div>}
                 {Number(order.delivery_fee) > 0 && <div className="flex justify-end gap-8"><span className="text-gray-500">Delivery:</span> <span>{formatPrice(Number(order.delivery_fee))}</span></div>}
                 <div className="flex justify-end gap-8 font-bold"><span>Total:</span> <span className="text-terracotta">{formatPrice(Number(order.total))}</span></div>
               </div>

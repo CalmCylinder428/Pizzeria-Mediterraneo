@@ -1,3 +1,5 @@
+import CatalogImage from '../../components/common/CatalogImage';
+import { getPizzaImage } from '../../lib/pizzaImages';
 import { useState } from 'react';
 import { Plus, Edit2, Trash2, Eye, EyeOff, RefreshCw, X, Save } from 'lucide-react';
 import { useAllProducts } from '../../hooks/useProducts';
@@ -65,6 +67,10 @@ export default function ProductsPage() {
       toast.error('Nombre y categoría son obligatorios');
       return;
     }
+    if (form.sizes.some(size => !size.name.trim() || !Number.isSafeInteger(size.price) || size.price < 0)) {
+      toast.error('Cada tamaño necesita un nombre y un precio en guaraníes.');
+      return;
+    }
     setSaving(true);
     try {
       const slug = form.slug || form.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
@@ -79,28 +85,14 @@ export default function ProductsPage() {
         is_featured: form.is_featured,
       };
 
-      let productId = editing;
-      if (editing === 'new') {
-        const { data, error } = await supabase.from('products').insert(productData).select('id').single();
-        if (error) throw error;
-        productId = data.id;
-      } else {
-        const { error } = await supabase.from('products').update(productData).eq('id', editing);
-        if (error) throw error;
-      }
-
-      if (editing !== 'new') {
-        const existingIds = form.sizes.filter(s => s.id).map(s => s.id!);
-        await supabase.from('product_sizes').delete().eq('product_id', productId!).not('id', 'in', `(${existingIds.join(',')})`);
-      }
-
-      for (const size of form.sizes) {
-        const sizeData = { product_id: productId!, name: size.name, price: size.price, sort_order: size.sort_order, is_active: size.is_active };
-        if (size.id) {
-          await supabase.from('product_sizes').update(sizeData).eq('id', size.id);
-        } else {
-          await supabase.from('product_sizes').insert(sizeData);
-        }
+      const { error } = await supabase.rpc('save_product', {
+        product_id: editing === 'new' ? null : editing,
+        details: productData,
+        sizes: form.sizes.map((size, index) => ({ ...size, sort_order: index })),
+      });
+      if (error) {
+        toast.error(error.code === '23505' ? 'Ya existe un producto con ese identificador.' : error.message);
+        return;
       }
 
       toast.success(editing === 'new' ? 'Producto creado' : 'Producto actualizado');
@@ -116,12 +108,14 @@ export default function ProductsPage() {
   async function handleDelete(id: string) {
     if (!confirm('¿Eliminar este producto?')) return;
     const { error } = await supabase.from('products').delete().eq('id', id);
-    if (error) toast.error(error.message);
+    if (error?.code === '23503') toast.error('El producto tiene pedidos asociados. Puedes desactivarlo para conservar el historial.');
+    else if (error) toast.error(error.message);
     else { toast.success('Producto eliminado'); refetch(); }
   }
 
   async function toggleActive(id: string, current: boolean) {
-    await supabase.from('products').update({ is_active: !current }).eq('id', id);
+    const { error } = await supabase.from('products').update({ is_active: !current }).eq('id', id);
+    if (error) { toast.error(error.message); return; }
     refetch();
   }
 
@@ -176,10 +170,14 @@ export default function ProductsPage() {
             <button onClick={addSize} className="text-sm text-terracotta hover:text-terracotta/80 flex items-center gap-1"><Plus size={16} /> Agregar</button>
           </div>
           {form.sizes.map((size, i) => (
-            <div key={i} className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-              <input value={size.name} onChange={e => updateSize(i, 'name', e.target.value)} placeholder="Nombre" className="flex-1 px-3 py-1.5 border border-gray-300 rounded text-sm" />
-              <input type="number" value={size.price} onChange={e => updateSize(i, 'price', Number(e.target.value))} placeholder="Precio" className="w-28 px-3 py-1.5 border border-gray-300 rounded text-sm" />
-              <button onClick={() => removeSize(i)} className="p-1 text-red-400 hover:text-red-600"><Trash2 size={16} /></button>
+            <div key={size.id ?? i} className="flex flex-wrap items-center gap-3 p-3 bg-gray-50 rounded-lg">
+              <input value={size.name} onChange={e => updateSize(i, 'name', e.target.value)} aria-label="Nombre del tamaño" placeholder="Nombre" className="min-w-24 flex-1 px-3 py-1.5 border border-gray-300 rounded text-sm" />
+              <input aria-label="Precio en guaraníes" type="number" min={0} value={size.price} onChange={e => updateSize(i, 'price', Number(e.target.value))} placeholder="Precio" className="w-28 px-3 py-1.5 border border-gray-300 rounded text-sm" />
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={size.is_active} onChange={event => updateSize(i, 'is_active', event.target.checked)} />
+                Disponible
+              </label>
+              <button aria-label={`Quitar tamaño ${size.name}`} onClick={() => removeSize(i)} className="p-1 text-red-400 hover:text-red-600"><Trash2 size={16} /></button>
             </div>
           ))}
           {form.sizes.length === 0 && <p className="text-sm text-gray-400 text-center py-4">Sin tamaños configurados</p>}
@@ -213,7 +211,7 @@ export default function ProductsPage() {
             <div key={p.id} className="p-4 flex items-center justify-between gap-4">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-12 h-12 bg-gray-100 rounded-lg overflow-hidden shrink-0">
-                  {p.image_url ? <img src={p.image_url} alt="" className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-xl opacity-30">🍕</div>}
+                  <CatalogImage url={p.image_url} fallback={getPizzaImage(p.slug)} alt="" />
                 </div>
                 <div className="min-w-0">
                   <p className="font-medium text-gray-900 truncate">{p.name}</p>

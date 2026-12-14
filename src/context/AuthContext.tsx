@@ -8,6 +8,7 @@ interface AuthContextType {
   profile: Profile | null;
   isAdmin: boolean;
   isLoading: boolean;
+  profileError: boolean;
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
 }
@@ -15,62 +16,49 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [user, setUser] = useState<User | null>();
+  const [lookup, setLookup] = useState<{ userId: string; profile: Profile | null; failed: boolean }>();
+  const userId = user?.id;
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ?? null);
-      if (session?.user) {
-        fetchProfile(session.user.id);
-      } else {
-        setIsLoading(false);
-      }
-    });
-
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
-      if (session?.user) {
-        fetchProfile(session.user.id);
-      } else {
-        setProfile(null);
-        setIsLoading(false);
-      }
     });
-
     return () => subscription.unsubscribe();
   }, []);
 
-  async function fetchProfile(userId: string) {
-    const { data } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', userId)
-      .single();
-    setProfile(data);
-    setIsLoading(false);
-  }
+  useEffect(() => {
+    if (!userId) {
+      setLookup(undefined);
+      return;
+    }
+    const controller = new AbortController();
+    void supabase.from('profiles').select('*').eq('id', userId).abortSignal(controller.signal).maybeSingle()
+      .then(({ data, error }) => {
+        if (!controller.signal.aborted) setLookup({ userId, profile: data, failed: Boolean(error) });
+      });
+    return () => controller.abort();
+  }, [userId]);
 
   async function signIn(email: string, password: string) {
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) return { error: error.message };
-    if (data.user) {
-      await fetchProfile(data.user.id);
-    }
-    return { error: null };
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    return { error: error?.message ?? null };
   }
 
   async function signOut() {
-    await supabase.auth.signOut();
-    setUser(null);
-    setProfile(null);
+    const { error } = await supabase.auth.signOut();
+    if (error) throw error;
   }
 
-  const isAdmin = profile?.role === 'admin';
+  const current = userId && lookup?.userId === userId ? lookup : undefined;
+  const profile = current?.profile ?? null;
+  const isLoading = user === undefined || Boolean(userId && !current);
 
   return (
-    <AuthContext.Provider value={{ user, profile, isAdmin, isLoading, signIn, signOut }}>
+    <AuthContext.Provider value={{
+      user: user ?? null, profile, isAdmin: profile?.role === 'admin', isLoading,
+      profileError: current?.failed ?? false, signIn, signOut,
+    }}>
       {children}
     </AuthContext.Provider>
   );

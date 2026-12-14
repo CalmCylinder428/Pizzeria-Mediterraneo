@@ -5,7 +5,7 @@ import WhatsAppButton from '../components/common/WhatsAppButton';
 import ScrollReveal from '../components/common/ScrollReveal';
 
 export default function ContactPage() {
-  const { businessInfo, hours, loading } = useBusinessSettings();
+  const { businessInfo, hours, delivery, loading } = useBusinessSettings();
 
   return (
     <div className="min-h-screen bg-cream pt-24 sm:pt-28 pb-16">
@@ -47,8 +47,14 @@ export default function ContactPage() {
                   </div>
                 )}
 
+                {businessInfo?.description && <p>{businessInfo.description}</p>}
+                <div>
+                  <h3 className="font-semibold">Delivery y retiro</h3>
+                  <p>Retiro de pedidos en el local.</p>
+                  {delivery?.is_available && <p>Delivery {delivery.estimated_time && `· ${delivery.estimated_time}`}{delivery.zone_description && ` · ${delivery.zone_description}`}</p>}
+                </div>
                 <div className="pt-4">
-                  <WhatsAppButton size="lg" className="w-full justify-center" />
+                  <WhatsAppButton businessInfo={businessInfo} size="lg" className="w-full justify-center" />
                 </div>
               </div>
             </div>

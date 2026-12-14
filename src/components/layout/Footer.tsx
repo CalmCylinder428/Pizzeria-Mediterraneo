@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, type Variants } from 'framer-motion';
 import { Phone, Clock, MapPin, Mail, ArrowRight } from 'lucide-react';
 import { useBusinessSettings } from '../../hooks/useBusinessSettings';
 import { DAY_LABELS } from '../../lib/utils';
 import WhatsAppButton from '../common/WhatsAppButton';
 
-const blockVariants = {
+const blockVariants: Variants = {
   hidden: { opacity: 0, y: 40 },
   visible: (i: number) => ({
     opacity: 1,
@@ -127,7 +127,7 @@ export default function Footer() {
               )}
             </ul>
             <div className="mt-6">
-              <WhatsAppButton size="sm" />
+              <WhatsAppButton businessInfo={businessInfo} size="sm" />
             </div>
           </motion.div>
 

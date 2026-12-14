@@ -31,7 +31,9 @@ export default function CategoriesPage() {
 
   async function handleSave() {
     if (!form.name.trim()) { toast.error('El nombre es obligatorio'); return; }
-    const slug = form.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    const slug = categories.find(category => category.id === editing)?.slug
+      ?? form.name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    if (!slug) { toast.error('Ingresa un nombre con letras o números.'); return; }
     const data = { name: form.name.trim(), slug, description: form.description.trim() || null, sort_order: form.sort_order };
 
     if (editing === 'new') {
@@ -48,9 +50,10 @@ export default function CategoriesPage() {
   }
 
   async function handleDelete(id: string) {
-    if (!confirm('¿Eliminar esta categoría? Los productos de esta categoría quedarán sin categoría.')) return;
+    if (!confirm('¿Eliminar esta categoría? Para eliminarla, primero reasigna sus productos.')) return;
     const { error } = await supabase.from('categories').delete().eq('id', id);
-    if (error) toast.error(error.message);
+    if (error?.code === '23503') toast.error('Reasigna los productos de esta categoría antes de eliminarla.');
+    else if (error) toast.error(error.message);
     else { toast.success('Categoría eliminada'); fetch(); }
   }
 

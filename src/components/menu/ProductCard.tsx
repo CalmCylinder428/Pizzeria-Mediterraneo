@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Check } from 'lucide-react';
-import type { Product, ProductSize } from '../../types';
+import type { Product } from '../../types';
 import { formatPrice } from '../../lib/utils';
 import { useCart } from '../../context/CartContext';
+import CatalogImage from '../common/CatalogImage';
 import { getPizzaImage } from '../../lib/pizzaImages';
 
 interface Props {
@@ -11,11 +12,9 @@ interface Props {
 }
 
 export default function ProductCard({ product }: Props) {
-  const imageUrl = getPizzaImage(product.slug) ?? product.image_url;
   const { addItem } = useCart();
-  const [selectedSize, setSelectedSize] = useState<ProductSize | null>(
-    product.sizes?.[0] ?? null
-  );
+  const [selectedSizeId, setSelectedSizeId] = useState<string>();
+  const selectedSize = product.sizes?.find(size => size.id === selectedSizeId) ?? product.sizes?.[0];
   const [added, setAdded] = useState(false);
 
   function handleAdd() {
@@ -35,18 +34,7 @@ export default function ProductCard({ product }: Props) {
       className="bg-white rounded-2xl shadow-sm hover:shadow-md border border-beige/30 overflow-hidden transition-shadow duration-300 flex flex-col"
     >
       <div className="aspect-[4/3] bg-beige/30 relative overflow-hidden">
-        {imageUrl ? (
-          <img
-            src={imageUrl}
-            alt={product.name}
-            className="w-full h-full object-cover"
-            loading="lazy"
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center">
-            <span className="text-6xl opacity-30">🍕</span>
-          </div>
-        )}
+        <CatalogImage url={product.image_url} fallback={getPizzaImage(product.slug)} alt={product.name} />
       </div>
 
       <div className="p-5 flex flex-col flex-1">
@@ -66,7 +54,8 @@ export default function ProductCard({ product }: Props) {
               {product.sizes.map(size => (
                 <button
                   key={size.id}
-                  onClick={() => setSelectedSize(size)}
+                  aria-pressed={selectedSize?.id === size.id}
+                  onClick={() => setSelectedSizeId(size.id)}
                   className={`px-3 py-1.5 text-xs rounded-full border transition-all duration-200 ${
                     selectedSize?.id === size.id
                       ? 'bg-terracotta text-white border-terracotta'
@@ -92,9 +81,10 @@ export default function ProductCard({ product }: Props) {
 
             <motion.button
               whileTap={{ scale: 0.9 }}
+              aria-label={`Agregar ${product.name} al carrito`}
               onClick={handleAdd}
               disabled={!selectedSize}
-              className={`p-2.5 rounded-full transition-all duration-300 ${
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-medium transition-all duration-300 ${
                 added
                   ? 'bg-green-500 text-white'
                   : selectedSize
@@ -113,6 +103,7 @@ export default function ProductCard({ product }: Props) {
                   </motion.div>
                 )}
               </AnimatePresence>
+              <span>{added ? 'Agregado' : 'Agregar'}</span>
             </motion.button>
           </div>
         </div>

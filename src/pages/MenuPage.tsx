@@ -7,7 +7,7 @@ import ScrollReveal from '../components/common/ScrollReveal';
 export default function MenuPage() {
   const { categories, loading: catLoading } = useCategories();
   const [activeCategory, setActiveCategory] = useState<string | undefined>();
-  const { products, loading } = useProducts(activeCategory);
+  const { products, loading, error } = useProducts(activeCategory);
 
   return (
     <div className="min-h-screen bg-cream pt-24 sm:pt-28 pb-16">
@@ -66,7 +66,7 @@ export default function MenuPage() {
               </div>
             ))}
           </div>
-        ) : products.length === 0 ? (
+        ) : error ? <p role="alert" className="py-10 text-center">{error}</p> : products.length === 0 ? (
           <div className="text-center py-16">
             <span className="text-5xl mb-4 block">🍕</span>
             <p className="text-brown-dark/50 text-lg">No hay productos disponibles en esta categoría</p>

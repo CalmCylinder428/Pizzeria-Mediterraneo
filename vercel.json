@@ -1,3 +1,7 @@
 {
-  "framework": "vite"
+  "framework": "vite",
+  "rewrites": [
+    { "source": "/admin/:path*", "destination": "/index.html" },
+    { "source": "/:page(menu|carrito|checkout|pedido|promociones|nosotros|contacto)", "destination": "/index.html" }
+  ]
 }

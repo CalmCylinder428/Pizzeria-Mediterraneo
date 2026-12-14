@@ -20,11 +20,23 @@ export default function SettingsPage() {
   }, [businessInfo, hours, delivery]);
 
   async function handleSave() {
+    if (!Number.isSafeInteger(del.fee) || !Number.isSafeInteger(del.min_order) || del.fee < 0 || del.min_order < 0) {
+      toast.error('La tarifa y el pedido mínimo deben ser importes válidos en guaraníes.');
+      return;
+    }
+    if (info.whatsapp_link && !/^https:\/\/wa\.me\/[1-9]\d{7,14}$/.test(info.whatsapp_link.trim())) {
+      toast.error('Usa un enlace de WhatsApp como https://wa.me/595982710165.');
+      return;
+    }
     setSaving(true);
     try {
-      await supabase.from('business_settings').update({ value: info as any }).eq('key', 'business_info');
-      if (h) await supabase.from('business_settings').update({ value: h as any }).eq('key', 'hours');
-      await supabase.from('business_settings').update({ value: del as any }).eq('key', 'delivery');
+      const rows = [
+        { key: 'business_info', value: { ...info, whatsapp_link: info.whatsapp_link.trim() } },
+        { key: 'delivery', value: del },
+        ...(h ? [{ key: 'hours', value: h }] : []),
+      ];
+      const { error } = await supabase.from('business_settings').upsert(rows, { onConflict: 'key' });
+      if (error) throw error;
       toast.success('Configuración guardada');
       refetch();
     } catch {

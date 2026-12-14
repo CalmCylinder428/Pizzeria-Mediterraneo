@@ -25,7 +25,11 @@ export function useProducts(categorySlug?: string) {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const [error, setError] = useState<string | null>(null);
+
   useEffect(() => {
+    const controller = new AbortController();
+    setError(null);
     setLoading(true);
     let query = supabase
       .from('products')
@@ -37,7 +41,9 @@ export function useProducts(categorySlug?: string) {
       query = query.eq('category.slug', categorySlug);
     }
 
-    query.then(({ data }) => {
+    query.abortSignal(controller.signal).then(({ data, error }) => {
+      if (controller.signal.aborted) return;
+      if (error) setError('No pudimos cargar el menú. Actualiza la página para volver a intentar.');
       const filtered = categorySlug
         ? (data ?? []).filter(p => p.category?.slug === categorySlug)
         : (data ?? []);
@@ -50,9 +56,10 @@ export function useProducts(categorySlug?: string) {
       setProducts(sorted);
       setLoading(false);
     });
+    return () => controller.abort();
   }, [categorySlug]);
 
-  return { products, loading };
+  return { products, loading, error };
 }
 
 export function useAllProducts() {

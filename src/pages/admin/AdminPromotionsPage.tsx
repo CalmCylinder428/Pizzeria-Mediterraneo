@@ -16,10 +16,12 @@ interface PromoForm {
   is_active: boolean;
 }
 
+const asuncionDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Asuncion' });
+
 const emptyForm: PromoForm = { title: '', description: '', image_url: '', discount_type: 'percentage', discount_value: 0, start_date: '', end_date: '', is_active: true };
 
 export default function AdminPromotionsPage() {
-  const { promotions, loading, refetch } = usePromotions(false);
+  const { promotions, loading, error, refetch } = usePromotions(false);
   const [editing, setEditing] = useState<string | null>(null);
   const [form, setForm] = useState<PromoForm>(emptyForm);
   const [saving, setSaving] = useState(false);
@@ -33,8 +35,8 @@ export default function AdminPromotionsPage() {
       image_url: p.image_url ?? '',
       discount_type: p.discount_type ?? 'special',
       discount_value: p.discount_value ?? 0,
-      start_date: p.start_date ? p.start_date.slice(0, 10) : '',
-      end_date: p.end_date ? p.end_date.slice(0, 10) : '',
+      start_date: p.start_date ? asuncionDate.format(new Date(p.start_date)) : '',
+      end_date: p.end_date ? asuncionDate.format(new Date(p.end_date)) : '',
       is_active: p.is_active,
     });
     setEditing(p.id);
@@ -42,15 +44,24 @@ export default function AdminPromotionsPage() {
 
   async function handleSave() {
     if (!form.title.trim()) { toast.error('El título es obligatorio'); return; }
+    if (form.start_date && form.end_date && form.start_date > form.end_date) {
+      toast.error('La fecha final debe ser igual o posterior a la fecha inicial.');
+      return;
+    }
+    if (form.discount_type !== 'special' && (!Number.isSafeInteger(form.discount_value) || form.discount_value <= 0
+      || (form.discount_type === 'percentage' && form.discount_value > 100))) {
+      toast.error('Ingresa un descuento válido.');
+      return;
+    }
     setSaving(true);
     const data = {
       title: form.title.trim(),
       description: form.description.trim() || null,
       image_url: form.image_url.trim() || null,
       discount_type: form.discount_type || null,
-      discount_value: form.discount_value || null,
-      start_date: form.start_date || null,
-      end_date: form.end_date || null,
+      discount_value: form.discount_type === 'special' ? null : form.discount_value,
+      start_date: form.start_date ? `${form.start_date}T00:00:00-03:00` : null,
+      end_date: form.end_date ? `${form.end_date}T23:59:59.999-03:00` : null,
       is_active: form.is_active,
     };
     if (editing === 'new') {
@@ -75,7 +86,8 @@ export default function AdminPromotionsPage() {
   }
 
   async function toggleActive(id: string, current: boolean) {
-    await supabase.from('promotions').update({ is_active: !current }).eq('id', id);
+    const { error } = await supabase.from('promotions').update({ is_active: !current }).eq('id', id);
+    if (error) { toast.error(error.message); return; }
     refetch();
   }
 
@@ -110,7 +122,7 @@ export default function AdminPromotionsPage() {
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Valor</label>
-              <input type="number" value={form.discount_value} onChange={e => setForm(f => ({ ...f, discount_value: Number(e.target.value) }))} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+              <input type="number" min={0} disabled={form.discount_type === 'special'} value={form.discount_value} onChange={e => setForm(f => ({ ...f, discount_value: Number(e.target.value) }))} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-4">
@@ -145,7 +157,7 @@ export default function AdminPromotionsPage() {
 
       {loading ? (
         <div className="space-y-3">{[1, 2, 3].map(i => <div key={i} className="h-16 bg-white rounded-xl animate-pulse" />)}</div>
-      ) : promotions.length === 0 ? (
+      ) : error ? <p role="alert">{error}</p> : promotions.length === 0 ? (
         <div className="bg-white rounded-xl p-12 text-center text-gray-400">No hay promociones</div>
       ) : (
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 divide-y divide-gray-50">

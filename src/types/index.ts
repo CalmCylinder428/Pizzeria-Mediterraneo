@@ -63,6 +63,7 @@ export interface Order {
   status: OrderStatus;
   subtotal: number;
   delivery_fee: number;
+  discount: number;
   total: number;
   created_at: string;
   updated_at: string;
@@ -100,6 +101,7 @@ export interface BusinessSettings {
 export interface BusinessInfo {
   name: string;
   phone: string;
+  email?: string;
   whatsapp_link: string;
   address: string;
   description: string;

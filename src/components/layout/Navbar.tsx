@@ -44,6 +44,7 @@ export default function Navbar() {
 
           <div className="flex items-center gap-4">
             <Link
+              aria-label={`Carrito, ${itemCount} productos`}
               to="/carrito"
               className="relative p-2 text-brown-dark/70 hover:text-terracotta transition-colors"
             >
@@ -65,6 +66,7 @@ export default function Navbar() {
             <button
               onClick={() => setIsOpen(!isOpen)}
               className="md:hidden p-2 text-brown-dark/70"
+              aria-expanded={isOpen}
               aria-label={isOpen ? 'Cerrar menú' : 'Abrir menú'}
             >
               {isOpen ? <X size={22} /> : <Menu size={22} />}

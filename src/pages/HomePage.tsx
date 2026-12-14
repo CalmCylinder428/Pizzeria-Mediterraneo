@@ -5,9 +5,15 @@ import WhatsAppButton from '../components/common/WhatsAppButton';
 import ScrollReveal from '../components/common/ScrollReveal';
 import { useProducts } from '../hooks/useProducts';
 import ProductCard from '../components/menu/ProductCard';
+import PromotionCard from '../components/menu/PromotionCard';
+import { usePromotions } from '../hooks/usePromotions';
+import { useBusinessSettings } from '../hooks/useBusinessSettings';
+import pizzaPhoto from '../assets/pizzeria-hero.webp';
 
 export default function HomePage() {
   const { products } = useProducts();
+  const { promotions, loading: promotionsLoading, error: promotionsError } = usePromotions();
+  const { businessInfo, delivery } = useBusinessSettings();
   const featured = products.filter(p => p.is_featured).slice(0, 3);
   const display = featured.length > 0 ? featured : products.slice(0, 3);
 
@@ -16,13 +22,8 @@ export default function HomePage() {
       {/* Hero */}
       <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-brown-dark/60 via-brown-dark/40 to-cream z-10" />
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{
-            backgroundImage: `url('https://images.unsplash.com/photo-1513104890138-7c749659a591?w=1920&q=80')`,
-          }}
-        />
-        <div className="relative z-20 text-center px-4 max-w-4xl mx-auto">
+        <img src={pizzaPhoto} alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
+        <div className="relative z-20 mx-auto max-w-4xl px-4 pb-16 pt-24 text-center">
           <motion.div
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
@@ -51,29 +52,16 @@ export default function HomePage() {
               Explorar Menú
               <ArrowRight size={20} />
             </Link>
-            <WhatsAppButton size="lg" />
+            <WhatsAppButton size="lg" businessInfo={businessInfo} />
           </motion.div>
         </div>
 
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1, duration: 1 }}
-          className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20"
-        >
-          <motion.div
-            animate={{ y: [0, 8, 0] }}
-            transition={{ repeat: Infinity, duration: 2 }}
-            className="w-6 h-10 rounded-full border-2 border-white/40 flex items-start justify-center p-1"
-          >
-            <div className="w-1.5 h-3 bg-white/60 rounded-full" />
-          </motion.div>
-        </motion.div>
       </section>
 
       {/* Features */}
       <section className="py-16 sm:py-24 bg-white-warm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="mb-4 text-center font-serif text-3xl font-bold">Nuestra cocina</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {[
               { icon: Flame, title: 'Horno Artesanal', desc: 'Cocción perfecta en horno tradicional para una masa crujiente por fuera y suave por dentro.' },
@@ -91,6 +79,7 @@ export default function HomePage() {
               </ScrollReveal>
             ))}
           </div>
+          <div className="text-center"><Link className="font-medium text-brown-cafe underline" to="/nosotros">Conoce Pizzería Mediterráneo</Link></div>
         </div>
       </section>
 
@@ -130,15 +119,32 @@ export default function HomePage() {
         </section>
       )}
 
+      <section className="bg-white-warm px-4 py-16">
+        <div className="mx-auto max-w-6xl">
+          <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
+            <h2 className="font-serif text-3xl font-bold">Promociones</h2>
+            <Link className="font-medium text-brown-cafe underline" to="/promociones">Ver promociones</Link>
+          </div>
+          {promotionsLoading ? <p role="status">Cargando promociones…</p>
+            : promotionsError ? <p role="alert">{promotionsError}</p>
+            : promotions.length ? (
+              <div className="grid gap-5 md:grid-cols-2">
+                {promotions.slice(0, 2).map(promotion => <PromotionCard key={promotion.id} promotion={promotion} />)}
+              </div>
+            ) : <p>No hay promociones vigentes en este momento.</p>}
+        </div>
+      </section>
+
       {/* CTA */}
       <section className="py-16 sm:py-24 bg-brown-dark text-white">
         <div className="max-w-4xl mx-auto px-4 text-center">
           <ScrollReveal>
             <h2 className="font-serif text-3xl sm:text-4xl font-bold mb-6">
-              ¿Listo para disfrutar?
+              Delivery, retiro y contacto
             </h2>
             <p className="text-cream/70 text-lg mb-8 max-w-xl mx-auto">
-              Haz tu pedido ahora y recibe tu pizza favorita en la puerta de tu casa.
+              {delivery?.is_available ? 'Haz tu pedido para delivery o retiro en el local.' : 'Haz tu pedido para retiro en el local.'}
+              {' '}<Link to="/contacto" className="underline">Consulta nuestros horarios.</Link>
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
@@ -148,7 +154,7 @@ export default function HomePage() {
                 Hacer Pedido
                 <ArrowRight size={20} />
               </Link>
-              <WhatsAppButton size="lg" />
+              <WhatsAppButton size="lg" businessInfo={businessInfo} />
             </div>
           </ScrollReveal>
         </div>

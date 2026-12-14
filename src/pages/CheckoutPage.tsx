@@ -1,332 +1,207 @@
-import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { ArrowLeft, Loader2, CheckCircle } from 'lucide-react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Link, Navigate } from 'react-router-dom';
+import { ArrowLeft, CheckCircle, Loader2 } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { useCart } from '../context/CartContext';
 import { useBusinessSettings } from '../hooks/useBusinessSettings';
 import { supabase } from '../lib/supabase';
-import { formatPrice } from '../lib/utils';
-import toast from 'react-hot-toast';
+import { formatPrice, getWhatsAppLink } from '../lib/utils';
 
-interface FormData {
-  customer_name: string;
-  customer_phone: string;
-  customer_address: string;
-  address_reference: string;
-  delivery_mode: 'delivery' | 'pickup';
-  payment_method: 'cash' | 'transfer' | 'card';
-  notes: string;
+type DeliveryMode = 'pickup' | 'delivery';
+
+interface Quote {
+  lines: {
+    product_size_id: string;
+    product_name: string;
+    size_name: string;
+    quantity: number;
+    total_price: number;
+  }[];
+  subtotal: number;
+  discount: number;
+  delivery_fee: number;
+  total: number;
 }
 
+const messages: Record<string, string> = {
+  INVALID_CART: 'Revisa las cantidades del carrito. El máximo es 30 unidades por tamaño y 40 líneas.',
+  UNAVAILABLE_ITEMS: 'Algún producto o tamaño ya no está disponible. Revisa tu carrito y el menú.',
+  DELIVERY_UNAVAILABLE: 'El delivery no está disponible. Selecciona retiro en local.',
+  DELIVERY_MINIMUM: 'Tu pedido está por debajo del mínimo para delivery. Selecciona retiro o agrega productos.',
+  INVALID_CUSTOMER: 'Revisa tu nombre, teléfono y dirección.',
+};
+
+const pendingOrderKey = 'pizzeria-pending-order';
+
+const field = 'mt-1 w-full rounded-lg border border-beige bg-white px-4 py-2.5 text-brown-dark focus-visible:outline-terracotta';
+const section = 'space-y-4 rounded-xl border border-beige/60 bg-white-warm p-5 sm:p-6';
+
 export default function CheckoutPage() {
-  const { items, subtotal, clearCart } = useCart();
-  const { delivery } = useBusinessSettings();
-  const navigate = useNavigate();
-  const [loading, setLoading] = useState(false);
-  const [orderNumber, setOrderNumber] = useState<string | null>(null);
-  const [form, setForm] = useState<FormData>({
-    customer_name: '',
-    customer_phone: '',
-    customer_address: '',
-    address_reference: '',
-    delivery_mode: 'delivery',
-    payment_method: 'cash',
-    notes: '',
-  });
+  const { items, notes, setNotes, clearCart } = useCart();
+  const { delivery, businessInfo, loading: settingsLoading } = useBusinessSettings();
+  const [mode, setMode] = useState<DeliveryMode>('pickup');
+  const [revision, setRevision] = useState(0);
+  const [preview, setPreview] = useState<{ key: string; quote?: Quote; error?: string }>();
+  const [receipt, setReceipt] = useState<{ order_number: string; total: number; tracking: string }>();
+  const [submitting, setSubmitting] = useState(false);
+  const pending = useRef<{ signature: string; tracking: string } | undefined>(undefined);
+  const submissionLock = useRef(false);
+  const cartKey = JSON.stringify(items.map(({ size, quantity }) => ({ size_id: size.id, quantity })));
+  const quoteKey = JSON.stringify([cartKey, mode, revision]);
+  const current = preview?.key === quoteKey ? preview : undefined;
 
-  const deliveryFee = form.delivery_mode === 'delivery' ? (delivery?.fee ?? 0) : 0;
-  const total = subtotal + deliveryFee;
+  useEffect(() => {
+    if (cartKey === '[]') return;
+    const controller = new AbortController();
+    void supabase.rpc('checkout_quote', {
+      items: JSON.parse(cartKey),
+      delivery_mode: mode,
+    }).abortSignal(controller.signal).then(({ data, error }) => {
+      if (controller.signal.aborted) return;
+      setPreview({
+        key: quoteKey,
+        quote: data as Quote | undefined,
+        error: error ? messages[error.message] ?? 'No pudimos calcular el total. Vuelve a intentarlo.' : undefined,
+      });
+    });
+    return () => controller.abort();
+  }, [cartKey, mode, quoteKey]);
 
-  function update(field: keyof FormData, value: string) {
-    setForm(prev => ({ ...prev, [field]: value }));
-  }
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (items.length === 0) return;
-
-    if (!form.customer_name.trim() || !form.customer_phone.trim()) {
-      toast.error('Por favor completa tu nombre y teléfono');
-      return;
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!current?.quote || submissionLock.current) return;
+    const values = Object.fromEntries(new FormData(event.currentTarget));
+    submissionLock.current = true;
+    setSubmitting(true);
+    const signature = JSON.stringify([cartKey, mode]);
+    let record = pending.current;
+    if (!record) {
+      try { record = JSON.parse(sessionStorage.getItem(pendingOrderKey) ?? 'null') ?? undefined; }
+      catch { /* Retry in memory in browsers without session storage. */ }
     }
-    if (form.delivery_mode === 'delivery' && !form.customer_address.trim()) {
-      toast.error('Por favor ingresa tu dirección de entrega');
-      return;
-    }
-
-    setLoading(true);
+    const tracking = record?.signature === signature ? record.tracking : crypto.randomUUID();
+    pending.current = { signature, tracking };
+    try { sessionStorage.setItem(pendingOrderKey, JSON.stringify(pending.current)); }
+    catch { /* Retry in memory in browsers without session storage. */ }
 
     try {
-      const sizeIds = items.map(item => item.size.id);
-      const { data: serverSizes, error: sizeError } = await supabase
-        .from('product_sizes')
-        .select('id, price, product_id')
-        .in('id', sizeIds);
-
-      if (sizeError || !serverSizes) throw new Error('Error al verificar precios');
-
-      const priceMap = new Map(serverSizes.map(s => [s.id, s.price]));
-
-      let serverSubtotal = 0;
-      const orderItems = items.map(item => {
-        const serverPrice = priceMap.get(item.size.id);
-        if (serverPrice === undefined) throw new Error(`Precio no encontrado para ${item.product.name}`);
-        const itemTotal = serverPrice * item.quantity;
-        serverSubtotal += itemTotal;
-        return {
-          product_id: item.product.id,
-          product_size_id: item.size.id,
-          product_name: item.product.name,
-          size_name: item.size.name,
-          quantity: item.quantity,
-          unit_price: serverPrice,
-          total_price: itemTotal,
-        };
+      const { data, error } = await supabase.rpc('place_order', {
+        request_id: tracking,
+        items: JSON.parse(cartKey),
+        customer: { ...values, notes, delivery_mode: mode },
+        expected_quote: current.quote,
       });
-
-      const serverTotal = serverSubtotal + deliveryFee;
-
-      const { data: order, error: orderError } = await supabase
-        .from('orders')
-        .insert({
-          customer_name: form.customer_name.trim(),
-          customer_phone: form.customer_phone.trim(),
-          customer_address: form.delivery_mode === 'delivery' ? form.customer_address.trim() : null,
-          address_reference: form.delivery_mode === 'delivery' ? form.address_reference.trim() || null : null,
-          delivery_mode: form.delivery_mode,
-          payment_method: form.payment_method,
-          notes: form.notes.trim() || null,
-          subtotal: serverSubtotal,
-          delivery_fee: deliveryFee,
-          total: serverTotal,
-        })
-        .select('id, order_number')
-        .single();
-
-      if (orderError || !order) throw new Error(orderError?.message ?? 'Error al crear el pedido');
-
-      const itemsWithOrder = orderItems.map(item => ({ ...item, order_id: order.id }));
-      const { error: itemsError } = await supabase.from('order_items').insert(itemsWithOrder);
-      if (itemsError) throw new Error('Error al guardar los productos del pedido');
-
-      setOrderNumber(order.order_number);
+      if (error?.message === 'QUOTE_CHANGED') {
+        setRevision(value => value + 1);
+        toast.error('Cambió el importe o la disponibilidad. Revisa el resumen actualizado antes de confirmar.');
+        return;
+      }
+      if (error || !data) {
+        toast.error(messages[error?.message ?? ''] ?? 'No pudimos confirmar el pedido. Intenta de nuevo para recuperar la misma solicitud.');
+        return;
+      }
+      setReceipt({ ...data, tracking });
+      try { sessionStorage.removeItem(pendingOrderKey); } catch { /* Storage is optional. */ }
       clearCart();
-      toast.success('Pedido realizado con éxito');
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Error al procesar el pedido');
     } finally {
-      setLoading(false);
+      submissionLock.current = false;
+      setSubmitting(false);
     }
   }
 
-  if (orderNumber) {
+  if (receipt) {
+    const message = encodeURIComponent(`Hola, acabo de realizar el pedido ${receipt.order_number}.`);
     return (
-      <div className="min-h-screen bg-cream pt-24 sm:pt-28 pb-16 flex items-center justify-center">
-        <div className="text-center px-4 max-w-md">
-          <CheckCircle size={64} className="mx-auto mb-6 text-green-500" />
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-brown-dark mb-3">
-            ¡Pedido Confirmado!
-          </h1>
-          <p className="text-brown-dark/60 mb-2">Tu número de pedido es:</p>
-          <p className="text-3xl font-bold text-terracotta mb-6">{orderNumber}</p>
-          <p className="text-brown-dark/60 mb-8">
-            Guarda este número para consultar el estado de tu pedido. Te contactaremos pronto para confirmar.
-          </p>
-          <div className="flex flex-col gap-3">
-            <Link
-              to="/menu"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-terracotta text-white rounded-full font-medium hover:bg-terracotta/90 transition-colors"
-            >
-              Volver al Menú
-            </Link>
-            <a
-              href={`https://wa.me/595982710165?text=${encodeURIComponent(`Hola! Acabo de realizar el pedido ${orderNumber}. Quiero confirmar mi orden.`)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#25D366] text-white rounded-full font-medium hover:bg-[#20BD5A] transition-colors"
-            >
-              Confirmar por WhatsApp
-            </a>
-          </div>
+      <div className="mx-auto max-w-lg px-4 pb-16 pt-32 text-center">
+        <CheckCircle aria-hidden="true" size={56} className="mx-auto mb-5 text-emerald-700" />
+        <h1 className="font-serif text-3xl font-bold">Pedido recibido</h1>
+        <p className="mt-3 text-xl font-semibold">{receipt.order_number} · {formatPrice(receipt.total)}</p>
+        <p className="my-5">Guarda el enlace de seguimiento para ver el estado de tu pedido.</p>
+        <div className="flex flex-col gap-3">
+          <Link className="rounded-full bg-brown-cafe px-5 py-3 text-white" to={`/pedido#${receipt.tracking}`}>Ver y guardar el seguimiento</Link>
+          <a className="rounded-full border border-brown-cafe px-5 py-3" href={`${getWhatsAppLink(businessInfo)}?text=${message}`} target="_blank" rel="noreferrer">Consultar por WhatsApp</a>
+          <Link className="underline" to="/menu">Volver al menú</Link>
         </div>
       </div>
     );
   }
 
-  if (items.length === 0) {
-    navigate('/carrito');
-    return null;
-  }
+  if (items.length === 0) return <Navigate to="/carrito" replace />;
 
   return (
-    <div className="min-h-screen bg-cream pt-24 sm:pt-28 pb-16">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6">
-        <Link to="/carrito" className="inline-flex items-center gap-2 text-brown-dark/60 hover:text-terracotta mb-6 transition-colors">
-          <ArrowLeft size={18} /> Volver al carrito
-        </Link>
-
-        <h1 className="font-serif text-2xl sm:text-3xl font-bold text-brown-dark mb-8">
-          Finalizar Pedido
-        </h1>
-
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="bg-white rounded-xl p-5 sm:p-6 shadow-sm border border-beige/30 space-y-4">
-            <h2 className="font-serif text-lg font-semibold text-brown-dark">Datos de contacto</h2>
-
-            <div>
-              <label className="block text-sm font-medium text-brown-dark/70 mb-1">Nombre completo *</label>
-              <input
-                type="text"
-                required
-                value={form.customer_name}
-                onChange={e => update('customer_name', e.target.value)}
-                className="w-full px-4 py-2.5 border border-beige rounded-lg focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta bg-white text-brown-dark"
-                placeholder="Tu nombre"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-brown-dark/70 mb-1">Teléfono *</label>
-              <input
-                type="tel"
-                required
-                value={form.customer_phone}
-                onChange={e => update('customer_phone', e.target.value)}
-                className="w-full px-4 py-2.5 border border-beige rounded-lg focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta bg-white text-brown-dark"
-                placeholder="0981..."
-              />
-            </div>
-          </div>
-
-          <div className="bg-white rounded-xl p-5 sm:p-6 shadow-sm border border-beige/30 space-y-4">
-            <h2 className="font-serif text-lg font-semibold text-brown-dark">Modalidad de entrega</h2>
-
-            <div className="grid grid-cols-2 gap-3">
-              {(['delivery', 'pickup'] as const).map(mode => (
-                <button
-                  key={mode}
-                  type="button"
-                  onClick={() => update('delivery_mode', mode)}
-                  className={`p-4 rounded-xl border-2 text-center transition-all ${
-                    form.delivery_mode === mode
-                      ? 'border-terracotta bg-terracotta/5 text-terracotta'
-                      : 'border-beige text-brown-dark/60 hover:border-beige/80'
-                  }`}
-                >
-                  <span className="text-2xl block mb-1">{mode === 'delivery' ? '🛵' : '🏪'}</span>
-                  <span className="text-sm font-medium">{mode === 'delivery' ? 'Delivery' : 'Retiro en local'}</span>
-                </button>
-              ))}
-            </div>
-
-            {form.delivery_mode === 'delivery' && (
+    <div className="mx-auto max-w-3xl px-4 pb-16 pt-24 sm:pt-28">
+      <Link to="/carrito" className="mb-6 inline-flex items-center gap-2 hover:underline">
+        <ArrowLeft size={18} /> Volver al carrito
+      </Link>
+      <h1 className="mb-8 font-serif text-3xl font-bold">Finalizar pedido</h1>
+      <form onSubmit={submit}>
+        <fieldset disabled={submitting} className="min-w-0 space-y-5">
+          <section className={section}>
+            <h2 className="font-serif text-lg font-semibold">Datos de contacto</h2>
+            <label className="block">Nombre completo
+              <input className={field} name="customer_name" autoComplete="name" required minLength={2} maxLength={100} />
+            </label>
+            <label className="block">Teléfono
+              <input className={field} name="customer_phone" autoComplete="tel" type="tel" required maxLength={24} />
+            </label>
+          </section>
+          <section className={section}>
+            <label className="block font-medium">Modalidad de entrega
+              <select className={field} value={mode} onChange={event => setMode(event.target.value as DeliveryMode)}>
+                <option value="pickup">Retiro en local</option>
+                <option value="delivery" disabled={settingsLoading || !delivery?.is_available}>Delivery</option>
+              </select>
+            </label>
+            {mode === 'delivery' && (
               <>
-                <div>
-                  <label className="block text-sm font-medium text-brown-dark/70 mb-1">Dirección *</label>
-                  <input
-                    type="text"
-                    required
-                    value={form.customer_address}
-                    onChange={e => update('customer_address', e.target.value)}
-                    className="w-full px-4 py-2.5 border border-beige rounded-lg focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta bg-white text-brown-dark"
-                    placeholder="Tu dirección"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-brown-dark/70 mb-1">Referencia</label>
-                  <input
-                    type="text"
-                    value={form.address_reference}
-                    onChange={e => update('address_reference', e.target.value)}
-                    className="w-full px-4 py-2.5 border border-beige rounded-lg focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta bg-white text-brown-dark"
-                    placeholder="Cerca de... / Color de la casa..."
-                  />
-                </div>
+                <label className="block">Dirección
+                  <input className={field} name="customer_address" autoComplete="street-address" required maxLength={250} />
+                </label>
+                <label className="block">Referencia para encontrar la dirección
+                  <input className={field} name="address_reference" maxLength={250} />
+                </label>
               </>
             )}
-          </div>
-
-          <div className="bg-white rounded-xl p-5 sm:p-6 shadow-sm border border-beige/30 space-y-4">
-            <h2 className="font-serif text-lg font-semibold text-brown-dark">Método de pago</h2>
-            <div className="grid grid-cols-3 gap-3">
-              {([
-                { key: 'cash', emoji: '💵', label: 'Efectivo' },
-                { key: 'transfer', emoji: '📱', label: 'Transferencia' },
-                { key: 'card', emoji: '💳', label: 'Tarjeta' },
-              ] as const).map(pm => (
-                <button
-                  key={pm.key}
-                  type="button"
-                  onClick={() => update('payment_method', pm.key)}
-                  className={`p-3 rounded-xl border-2 text-center transition-all ${
-                    form.payment_method === pm.key
-                      ? 'border-terracotta bg-terracotta/5 text-terracotta'
-                      : 'border-beige text-brown-dark/60 hover:border-beige/80'
-                  }`}
-                >
-                  <span className="text-xl block mb-1">{pm.emoji}</span>
-                  <span className="text-xs font-medium">{pm.label}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="bg-white rounded-xl p-5 sm:p-6 shadow-sm border border-beige/30">
-            <label className="block text-sm font-medium text-brown-dark/70 mb-1">Observaciones</label>
-            <textarea
-              value={form.notes}
-              onChange={e => update('notes', e.target.value)}
-              rows={3}
-              className="w-full px-4 py-2.5 border border-beige rounded-lg focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta bg-white text-brown-dark resize-none"
-              placeholder="Instrucciones especiales, alergias, etc."
-            />
-          </div>
-
-          <div className="bg-white rounded-xl p-5 sm:p-6 shadow-sm border border-beige/30">
-            <h2 className="font-serif text-lg font-semibold text-brown-dark mb-4">Resumen del pedido</h2>
-            <div className="space-y-2 mb-4">
-              {items.map(item => (
-                <div key={`${item.product.id}-${item.size.id}`} className="flex justify-between text-sm">
-                  <span className="text-brown-dark/70">
-                    {item.quantity}x {item.product.name} ({item.size.name})
-                  </span>
-                  <span className="text-brown-dark font-medium">{formatPrice(item.size.price * item.quantity)}</span>
-                </div>
-              ))}
-            </div>
-            <div className="border-t border-beige pt-3 space-y-2">
-              <div className="flex justify-between text-sm">
-                <span className="text-brown-dark/70">Subtotal</span>
-                <span className="text-brown-dark">{formatPrice(subtotal)}</span>
+          </section>
+          <section className={section}>
+            <label className="block">Método de pago
+              <select className={field} name="payment_method">
+                <option value="cash">Efectivo</option>
+                <option value="transfer">Transferencia coordinada con el local</option>
+                <option value="card">Tarjeta al recibir o retirar</option>
+              </select>
+            </label>
+            <label className="block">Observaciones
+              <textarea className={field} rows={3} maxLength={500} value={notes} onChange={event => setNotes(event.target.value)} />
+            </label>
+          </section>
+          <section className={section} aria-live="polite">
+            <h2 className="font-serif text-lg font-semibold">Resumen del pedido</h2>
+            {current?.error ? (
+              <div>
+                <p role="alert">{current.error}</p>
+                <button type="button" className="mt-2 underline" onClick={() => setRevision(value => value + 1)}>Recalcular</button>
               </div>
-              {form.delivery_mode === 'delivery' && (
-                <div className="flex justify-between text-sm">
-                  <span className="text-brown-dark/70">Delivery</span>
-                  <span className="text-brown-dark">{deliveryFee > 0 ? formatPrice(deliveryFee) : 'Gratis'}</span>
-                </div>
-              )}
-              <div className="flex justify-between text-lg font-bold pt-2 border-t border-beige">
-                <span className="text-brown-dark">Total</span>
-                <span className="text-terracotta">{formatPrice(total)}</span>
+            ) : current?.quote ? (
+              <div className="space-y-2">
+                {current.quote.lines.map(line => (
+                  <div className="flex justify-between gap-4" key={line.product_size_id}>
+                    <span>{line.quantity} × {line.product_name} · {line.size_name}</span>
+                    <span className="shrink-0">{formatPrice(line.total_price)}</span>
+                  </div>
+                ))}
+                <div className="flex justify-between border-t border-beige pt-2"><span>Subtotal</span><span>{formatPrice(current.quote.subtotal)}</span></div>
+                {current.quote.discount > 0 && <div className="flex justify-between"><span>Promoción</span><span>− {formatPrice(current.quote.discount)}</span></div>}
+                {mode === 'delivery' && <div className="flex justify-between"><span>Delivery</span><span>{formatPrice(current.quote.delivery_fee)}</span></div>}
+                <div className="flex justify-between font-bold"><span>Total</span><span>{formatPrice(current.quote.total)}</span></div>
               </div>
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-4 bg-terracotta text-white rounded-full font-medium text-lg hover:bg-terracotta/90 transition-colors shadow-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-          >
-            {loading ? (
-              <>
-                <Loader2 size={20} className="animate-spin" />
-                Procesando...
-              </>
-            ) : (
-              `Confirmar Pedido - ${formatPrice(total)}`
-            )}
+            ) : <p>Calculando el total…</p>}
+          </section>
+          <button type="submit" disabled={submitting || !current?.quote} className="flex w-full items-center justify-center gap-2 rounded-full bg-brown-cafe px-5 py-4 font-semibold text-white transition-colors hover:bg-brown-dark disabled:opacity-50">
+            {submitting ? <><Loader2 className="animate-spin" size={20} /> Enviando pedido…</> : 'Confirmar pedido'}
           </button>
-        </form>
-      </div>
+        </fieldset>
+      </form>
     </div>
   );
 }

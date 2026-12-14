@@ -16,23 +16,22 @@ export default function DashboardPage() {
   const [stats, setStats] = useState<Stats>({ totalOrders: 0, pendingOrders: 0, completedOrders: 0, totalRevenue: 0, totalProducts: 0 });
   const [recentOrders, setRecentOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     async function fetch() {
-      const [ordersRes, productsRes] = await Promise.all([
-        supabase.from('orders').select('*').order('created_at', { ascending: false }),
+      const [statsRes, ordersRes, productsRes] = await Promise.all([
+        supabase.rpc('admin_order_stats'),
+        supabase.from('orders').select('*').order('created_at', { ascending: false }).limit(5),
         supabase.from('products').select('id', { count: 'exact', head: true }),
       ]);
 
-      const orders = ordersRes.data ?? [];
-      setRecentOrders(orders.slice(0, 5));
-      setStats({
-        totalOrders: orders.length,
-        pendingOrders: orders.filter(o => o.status === 'pending').length,
-        completedOrders: orders.filter(o => o.status === 'completed').length,
-        totalRevenue: orders.filter(o => o.status !== 'cancelled').reduce((sum, o) => sum + Number(o.total), 0),
-        totalProducts: productsRes.count ?? 0,
-      });
+      if (statsRes.error || ordersRes.error || productsRes.error) {
+        setError(true);
+      } else {
+        setRecentOrders(ordersRes.data ?? []);
+        setStats({ ...statsRes.data, totalProducts: productsRes.count ?? 0 });
+      }
       setLoading(false);
     }
     fetch();
@@ -42,9 +41,11 @@ export default function DashboardPage() {
     { label: 'Total Pedidos', value: stats.totalOrders, icon: ShoppingBag, color: 'bg-blue-50 text-blue-600' },
     { label: 'Pendientes', value: stats.pendingOrders, icon: Clock, color: 'bg-yellow-50 text-yellow-600' },
     { label: 'Completados', value: stats.completedOrders, icon: CheckCircle, color: 'bg-green-50 text-green-600' },
-    { label: 'Ingresos', value: formatPrice(stats.totalRevenue), icon: DollarSign, color: 'bg-terracotta/10 text-terracotta' },
+    { label: 'Ingresos de pedidos completados', value: formatPrice(stats.totalRevenue), icon: DollarSign, color: 'bg-terracotta/10 text-terracotta' },
     { label: 'Productos', value: stats.totalProducts, icon: Package, color: 'bg-purple-50 text-purple-600' },
   ];
+
+  if (error) return <p role="alert">No pudimos cargar el panel. Actualiza la página para reintentar.</p>;
 
   if (loading) {
     return (

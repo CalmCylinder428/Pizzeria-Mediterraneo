@@ -52,3 +52,10 @@ export const DAY_LABELS: Record<string, string> = {
   saturday: 'Sábado',
   sunday: 'Domingo',
 };
+
+export function getWhatsAppLink(info?: { whatsapp_link?: string } | null): string {
+  const url = info?.whatsapp_link?.trim();
+  return url && /^https:\/\/wa\.me\/[1-9]\d{7,14}$/.test(url)
+    ? url
+    : 'https://wa.me/595982710165';
+}

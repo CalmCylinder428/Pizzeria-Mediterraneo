@@ -2,10 +2,12 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Trash2, Plus, Minus, ShoppingCart, ArrowRight, ArrowLeft } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+import CatalogImage from '../components/common/CatalogImage';
+import { getPizzaImage } from '../lib/pizzaImages';
 import { formatPrice } from '../lib/utils';
 
 export default function CartPage() {
-  const { items, removeItem, updateQuantity, subtotal, itemCount } = useCart();
+  const { items, removeItem, updateQuantity, subtotal, itemCount, notes, setNotes } = useCart();
 
   if (items.length === 0) {
     return (
@@ -46,13 +48,7 @@ export default function CartPage() {
               className="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-beige/30 flex gap-4"
             >
               <div className="w-20 h-20 sm:w-24 sm:h-24 bg-beige/30 rounded-lg overflow-hidden shrink-0">
-                {item.product.image_url ? (
-                  <img src={item.product.image_url} alt={item.product.name} className="w-full h-full object-cover" />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center">
-                    <span className="text-3xl opacity-30">🍕</span>
-                  </div>
-                )}
+                <CatalogImage url={item.product.image_url} fallback={getPizzaImage(item.product.slug)} alt={item.product.name} />
               </div>
 
               <div className="flex-1 min-w-0">
@@ -63,6 +59,7 @@ export default function CartPage() {
                 <div className="flex items-center justify-between mt-3">
                   <div className="flex items-center gap-2">
                     <button
+                      aria-label={`Disminuir cantidad de ${item.product.name}`}
                       onClick={() => updateQuantity(item.product.id, item.size.id, item.quantity - 1)}
                       className="w-8 h-8 rounded-full border border-beige flex items-center justify-center hover:bg-beige/50 transition-colors"
                     >
@@ -70,6 +67,8 @@ export default function CartPage() {
                     </button>
                     <span className="w-8 text-center font-medium text-brown-dark">{item.quantity}</span>
                     <button
+                      aria-label={`Aumentar cantidad de ${item.product.name}`}
+                      disabled={item.quantity >= 30}
                       onClick={() => updateQuantity(item.product.id, item.size.id, item.quantity + 1)}
                       className="w-8 h-8 rounded-full border border-beige flex items-center justify-center hover:bg-beige/50 transition-colors"
                     >
@@ -82,6 +81,7 @@ export default function CartPage() {
                       {formatPrice(item.size.price * item.quantity)}
                     </span>
                     <button
+                      aria-label={`Quitar ${item.product.name}`}
                       onClick={() => removeItem(item.product.id, item.size.id)}
                       className="p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-full transition-colors"
                     >
@@ -95,6 +95,11 @@ export default function CartPage() {
         </div>
 
         <div className="bg-white rounded-xl p-5 sm:p-6 shadow-sm border border-beige/30">
+          <label className="mb-5 block text-sm font-medium">
+            Observaciones del pedido
+            <textarea value={notes} maxLength={500} rows={2} onChange={event => setNotes(event.target.value)}
+              className="mt-2 w-full rounded-lg border border-beige p-3 focus-visible:outline-terracotta" />
+          </label>
           <div className="flex items-center justify-between mb-6">
             <span className="text-lg font-medium text-brown-dark">Subtotal</span>
             <span className="text-2xl font-bold text-terracotta">{formatPrice(subtotal)}</span>

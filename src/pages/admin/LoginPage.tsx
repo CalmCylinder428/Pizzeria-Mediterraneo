@@ -37,8 +37,10 @@ export default function LoginPage() {
 
         <form onSubmit={handleSubmit} className="bg-white/5 backdrop-blur rounded-2xl p-6 space-y-4 border border-white/10">
           <div>
-            <label className="block text-sm font-medium text-cream/70 mb-1">Correo electrónico</label>
+            <label htmlFor="admin-email" className="block text-sm font-medium text-cream/70 mb-1">Correo electrónico</label>
             <input
+              id="admin-email"
+              autoComplete="username"
               type="email"
               required
               value={email}
@@ -48,8 +50,10 @@ export default function LoginPage() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-cream/70 mb-1">Contraseña</label>
+            <label htmlFor="admin-password" className="block text-sm font-medium text-cream/70 mb-1">Contraseña</label>
             <input
+              id="admin-password"
+              autoComplete="current-password"
               type="password"
               required
               value={password}
