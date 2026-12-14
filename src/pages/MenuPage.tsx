@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { LayoutGroup, motion, useReducedMotion } from 'framer-motion';
+import { LayoutGroup, motion } from 'framer-motion';
 import { useCategories, useProducts } from '../hooks/useProducts';
 import ProductCard from '../components/menu/ProductCard';
 import ScrollReveal from '../components/common/ScrollReveal';
 
 export default function MenuPage() {
-  const reduceMotion = useReducedMotion();
   const { categories, loading: catLoading } = useCategories();
   const [activeCategory, setActiveCategory] = useState<string | undefined>();
   const { products, loading, error } = useProducts(activeCategory);
@@ -15,10 +14,10 @@ export default function MenuPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal>
           <div className="text-center mb-10">
-            <h1 className="font-serif text-3xl sm:text-4xl font-bold text-brown-dark mb-3">
+            <h1 className="font-serif text-4xl sm:text-5xl font-bold leading-tight text-brown-dark mb-3">
               Nuestro Menú
             </h1>
-            <p className="text-brown-dark/60 max-w-xl mx-auto">
+            <p className="text-brown-cafe max-w-xl mx-auto">
               Descubre nuestra selección de pizzas artesanales, preparadas con los mejores ingredientes
             </p>
           </div>
@@ -39,7 +38,7 @@ export default function MenuPage() {
                     {activeCategory === category.slug && (
                       <motion.span
                         aria-hidden="true"
-                        layoutId={reduceMotion ? undefined : 'menu-category-selection'}
+                        layoutId="menu-category-selection"
                         className="absolute inset-0 -z-10 rounded-full bg-brown-cafe"
                         transition={{ type: 'spring', stiffness: 440, damping: 36 }}
                       />
@@ -68,7 +67,7 @@ export default function MenuPage() {
         ) : error ? <p role="alert" className="py-10 text-center">{error}</p> : products.length === 0 ? (
           <div className="text-center py-16">
             <span className="text-5xl mb-4 block">🍕</span>
-            <p className="text-brown-dark/50 text-lg">No hay productos disponibles en esta categoría</p>
+            <p className="text-brown-cafe text-lg">No hay productos disponibles en esta categoría</p>
           </div>
         ) : (
           <motion.div
