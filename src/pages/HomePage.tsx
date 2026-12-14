@@ -29,8 +29,8 @@ export default function HomePage() {
     <>
       <HomeHero businessInfo={businessInfo} offersDelivery={Boolean(delivery?.is_available)} />
 
-      <section className="bg-cream px-5 py-14 sm:px-10 sm:py-20">
-        <div className="mx-auto max-w-7xl">
+      <section className="section-decorated bg-cream px-5 py-14 sm:px-10 sm:py-20">
+        <div className="mx-auto max-w-7xl relative z-10">
           <ScrollReveal className="mb-8 flex flex-wrap items-end justify-between gap-4 sm:mb-10">
             <div>
               <h2 className="font-serif text-4xl leading-tight text-brown-dark sm:text-5xl">Las favoritas de la casa</h2>
@@ -60,13 +60,17 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="nuestra-cocina" className="scroll-mt-20 bg-white-warm px-5 py-14 sm:px-10 sm:py-20">
-        <div className="mx-auto grid max-w-7xl items-center gap-9 lg:grid-cols-[1.04fr_0.96fr] lg:gap-16">
+      <section id="nuestra-cocina" className="section-decorated scroll-mt-20 bg-white-warm px-5 py-14 sm:px-10 sm:py-20">
+        <div className="mx-auto grid max-w-7xl items-center gap-9 relative z-10 lg:grid-cols-[1.04fr_0.96fr] lg:gap-16">
           <ScrollReveal>
             <div className="relative aspect-[6/5] overflow-hidden rounded-tl-[4rem] rounded-br-[4rem] bg-brown-dark sm:aspect-[5/4]">
               <motion.img src={pizzaPhoto} alt="Pizza artesanal con borde dorado" loading="lazy" decoding="async"
-                animate={{ scale: [1, 1.06, 1] }}
-                transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
+                animate={{
+                  scale: [1, 1.15, 1.08, 1.18, 1],
+                  x: ['0%', '2%', '-1.5%', '1%', '0%'],
+                  y: ['0%', '-1.5%', '1%', '-0.5%', '0%'],
+                }}
+                transition={{ duration: 20, repeat: Infinity, ease: 'easeInOut' }}
                 className="size-full object-cover" />
             </div>
           </ScrollReveal>
@@ -97,8 +101,8 @@ export default function HomePage() {
       </section>
 
       {promotions.length > 0 && (
-        <section className="bg-beige/60 px-5 py-14 sm:px-10 sm:py-20">
-          <div className="mx-auto max-w-7xl">
+        <section className="section-decorated bg-beige/60 px-5 py-14 sm:px-10 sm:py-20">
+          <div className="mx-auto max-w-7xl relative z-10">
             <ScrollReveal className="mb-7 flex flex-wrap items-center justify-between gap-4">
               <h2 className="font-serif text-4xl sm:text-5xl">Promociones</h2>
               <Link to="/promociones" className="store-action store-action-outline group">
