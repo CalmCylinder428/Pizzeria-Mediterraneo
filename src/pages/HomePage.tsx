@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { ChefHat, Flame, Star, ArrowRight } from 'lucide-react';
 import WhatsAppButton from '../components/common/WhatsAppButton';
 import ScrollReveal from '../components/common/ScrollReveal';
@@ -11,6 +11,7 @@ import { useBusinessSettings } from '../hooks/useBusinessSettings';
 import pizzaPhoto from '../assets/pizzeria-hero.webp';
 
 export default function HomePage() {
+  const reduceMotion = useReducedMotion();
   const { products } = useProducts();
   const { promotions, loading: promotionsLoading, error: promotionsError } = usePromotions();
   const { businessInfo, delivery } = useBusinessSettings();
@@ -24,20 +25,31 @@ export default function HomePage() {
         <div className="absolute inset-0 bg-gradient-to-b from-brown-dark/60 via-brown-dark/40 to-cream z-10" />
         <img src={pizzaPhoto} alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
         <div className="relative z-20 mx-auto max-w-4xl px-4 pb-16 pt-24 text-center">
-          <motion.div
+          <motion.span
+            className="inline-block text-5xl mb-4"
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
           >
-            <span className="inline-block text-5xl mb-4">🍕</span>
-            <h1 className="font-serif text-4xl sm:text-5xl md:text-7xl font-bold text-white mb-6 leading-tight">
-              Pizzería<br />Mediterráneo
-            </h1>
-            <p className="text-lg sm:text-xl text-white/90 mb-8 max-w-2xl mx-auto leading-relaxed">
-              Auténtica pizza artesanal con ingredientes selectos y recetas de la tradición italiana.
-              Una experiencia gastronómica que despierta los sentidos.
-            </p>
-          </motion.div>
+            🍕
+          </motion.span>
+          <motion.h1
+            className="font-serif text-4xl sm:text-5xl md:text-7xl font-bold text-white mb-6 leading-tight"
+            initial={reduceMotion ? false : { x: '-100vw' }}
+            animate={{ x: '0vw' }}
+            transition={{ duration: 1.15, ease: [0.22, 0.72, 0.22, 1] }}
+          >
+            Pizzería<br />Mediterráneo
+          </motion.h1>
+          <motion.p
+            className="text-lg sm:text-xl text-white/90 mb-8 max-w-2xl mx-auto leading-relaxed"
+            initial={{ opacity: 0, y: 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+          >
+            Auténtica pizza artesanal con ingredientes selectos y recetas de la tradición italiana.
+            Una experiencia gastronómica que despierta los sentidos.
+          </motion.p>
 
           <motion.div
             initial={{ opacity: 0, y: 20 }}
