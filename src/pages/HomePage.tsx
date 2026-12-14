@@ -29,19 +29,19 @@ export default function HomePage() {
     <>
       <HomeHero businessInfo={businessInfo} offersDelivery={Boolean(delivery?.is_available)} />
 
-      <section className="section-decorated bg-cream px-5 py-14 sm:px-10 sm:py-20">
+      <section className="section-decorated bg-cream px-3 py-9 sm:px-10 sm:py-20">
         <div className="mx-auto max-w-7xl relative z-10">
-          <ScrollReveal className="mb-8 flex flex-wrap items-end justify-between gap-4 sm:mb-10">
+          <ScrollReveal className="mb-5 flex flex-wrap items-end justify-between gap-3 sm:mb-10">
             <div>
-              <h2 className="font-serif text-4xl leading-tight text-brown-dark sm:text-5xl">Las favoritas de la casa</h2>
-              <p className="mt-3 text-brown-cafe">Elegí tu pizza y pedila en el tamaño que prefieras.</p>
+              <h2 className="font-serif text-3xl leading-tight text-brown-dark sm:text-5xl">Las favoritas de la casa</h2>
+              <p className="mt-2 text-sm text-brown-cafe sm:mt-3 sm:text-base">Elegí tu pizza y pedila en el tamaño que prefieras.</p>
             </div>
             <Link to="/menu" className="store-action store-action-outline group">
               Ver todo el menú <ArrowUpRight size={18} aria-hidden="true" />
             </Link>
           </ScrollReveal>
           {productsLoading ? (
-            <div role="status" aria-label="Cargando pizzas" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div role="status" aria-label="Cargando pizzas" className="catalog-grid">
               {Array.from({ length: 3 }, (_, index) => (
                 <div key={index} className="aspect-[4/5] rounded-2xl bg-beige/60 animate-pulse" />
               ))}
@@ -49,7 +49,7 @@ export default function HomePage() {
           ) : productsError ? (
             <p role="status" className="text-brown-cafe">{productsError}</p>
           ) : display.length ? (
-            <div className="grid auto-rows-fr gap-5 sm:grid-cols-2 lg:grid-cols-3 sm:gap-7">
+            <div className="catalog-grid">
               {display.map((product, index) => (
                 <ScrollReveal key={product.id} delay={index * 0.09} className="h-full">
                   <ProductCard product={product} />
@@ -60,7 +60,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="nuestra-cocina" className="pizzeria-ambience scroll-mt-20 bg-white-warm px-5 py-14 sm:px-10 sm:py-20">
+      <section id="nuestra-cocina" className="pizzeria-ambience scroll-mt-20 bg-white-warm px-3 py-9 sm:px-10 sm:py-20">
         <div className="mx-auto grid max-w-7xl items-center gap-9 relative z-10 lg:grid-cols-[1.04fr_0.96fr] lg:gap-16">
           <ScrollReveal>
             <div className="relative aspect-[6/5] overflow-hidden rounded-tl-[4rem] rounded-br-[4rem] bg-brown-dark sm:aspect-[5/4]">
@@ -101,7 +101,7 @@ export default function HomePage() {
       </section>
 
       {promotions.length > 0 && (
-        <section className="section-decorated bg-beige/60 px-5 py-14 sm:px-10 sm:py-20">
+        <section className="section-decorated bg-beige/60 px-3 py-9 sm:px-10 sm:py-20">
           <div className="mx-auto max-w-7xl relative z-10">
             <ScrollReveal className="mb-7 flex flex-wrap items-center justify-between gap-4">
               <h2 className="font-serif text-4xl sm:text-5xl">Promociones</h2>
@@ -109,9 +109,9 @@ export default function HomePage() {
                 Ver promociones <ArrowUpRight size={18} aria-hidden="true" />
               </Link>
             </ScrollReveal>
-            <div className="grid gap-5 md:grid-cols-2">
+            <div className="grid auto-rows-fr gap-3 sm:grid-cols-2 sm:gap-6">
               {promotions.slice(0, 2).map(promotion => (
-                <ScrollReveal key={promotion.id}><PromotionCard promotion={promotion} /></ScrollReveal>
+                <ScrollReveal key={promotion.id} className="h-full"><PromotionCard promotion={promotion} /></ScrollReveal>
               ))}
             </div>
           </div>

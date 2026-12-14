@@ -11,16 +11,20 @@ export default function PromotionCard({ promotion }: { promotion: Promotion }) {
     ? `${discount_value}% de descuento`
     : discount_type === 'fixed' && discount_value ? `${formatPrice(discount_value)} de descuento` : null;
   return (
-    <article className="overflow-hidden rounded-2xl border border-beige/60 bg-white-warm shadow-sm">
-      <div className="aspect-[16/8]">
+    <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-xl sm:rounded-2xl border border-beige/60 bg-white-warm shadow-sm">
+      <div className="aspect-[16/8] shrink-0 overflow-hidden bg-beige">
         <CatalogImage url={image_url} fallback={pizzaPhoto} alt="" />
       </div>
-      <div className="space-y-2 p-5 sm:p-6">
-        <h3 className="font-serif text-2xl font-semibold">{title}</h3>
-        {discount && <p className="font-semibold text-brown-cafe">{discount}</p>}
-        {description && <p>{description}</p>}
-        {start_date && <p className="text-sm">Desde {dateLabel.format(new Date(start_date))}</p>}
-        {end_date && <p className="text-sm">Hasta {dateLabel.format(new Date(end_date))}</p>}
+      <div className="flex flex-1 flex-col gap-1.5 p-3 sm:gap-2 sm:p-5">
+        <h3 className="wrap-break-word font-serif text-lg leading-tight font-semibold sm:text-2xl">{title}</h3>
+        {discount && <p className="text-sm font-semibold text-brown-cafe">{discount}</p>}
+        {description && <p className="text-sm leading-relaxed">{description}</p>}
+        {(start_date || end_date) && (
+          <div className="mt-auto space-y-1 pt-2 text-xs text-brown-cafe sm:text-sm">
+            {start_date && <p>Desde {dateLabel.format(new Date(start_date))}</p>}
+            {end_date && <p>Hasta {dateLabel.format(new Date(end_date))}</p>}
+          </div>
+        )}
       </div>
     </article>
   );

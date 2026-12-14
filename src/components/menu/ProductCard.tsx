@@ -31,7 +31,7 @@ export default function ProductCard({ product }: Props) {
   return (
     <motion.div
       whileHover={{ y: -4 }}
-      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-beige/60 bg-white shadow-sm transition-[box-shadow,border-color] duration-300 hover:border-terracotta/40 hover:shadow-lg focus-within:border-terracotta/50"
+      className="group flex h-full min-w-0 flex-col overflow-hidden rounded-xl border sm:rounded-2xl border-beige/60 bg-white shadow-sm transition-[box-shadow,border-color] duration-300 hover:border-terracotta/40 hover:shadow-lg focus-within:border-terracotta/50"
     >
       <div className="aspect-[4/3] shrink-0 bg-beige/30 relative overflow-hidden">
         <div className="size-full motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-105 motion-safe:group-focus-within:scale-105">
@@ -39,41 +39,52 @@ export default function ProductCard({ product }: Props) {
         </div>
       </div>
 
-      <div className="p-5 flex flex-col flex-1">
-        <h3 className="font-serif text-lg font-semibold text-brown-dark mb-1">
+      <div className="flex min-w-0 flex-1 flex-col p-2.5 sm:p-5">
+        <h3 className="mb-1 wrap-break-word font-serif text-sm leading-tight font-semibold text-brown-dark sm:text-lg">
           {product.name}
         </h3>
         {product.description && (
-          <p className="text-sm text-brown-dark/60 mb-2 line-clamp-2">{product.description}</p>
+          <p className="mb-1 line-clamp-2 text-xs leading-snug text-brown-dark/70 sm:mb-2 sm:text-sm">{product.description}</p>
         )}
         {product.ingredients && (
-          <p className="text-xs text-brown-dark/40 mb-3 italic">{product.ingredients}</p>
+          <p className="mb-2 line-clamp-2 text-[0.69rem] leading-snug text-brown-dark/65 italic sm:mb-3 sm:line-clamp-none sm:text-xs">{product.ingredients}</p>
         )}
 
-        <div className="mt-auto space-y-3">
+        <div className="mt-auto space-y-2 sm:space-y-3">
           {product.sizes && product.sizes.length > 0 && (
-            <div className="flex flex-wrap gap-1.5">
-              {product.sizes.map(size => (
-                <button
-                  key={size.id}
-                  aria-pressed={selectedSize?.id === size.id}
-                  onClick={() => setSelectedSizeId(size.id)}
-                  className={`px-3 py-1.5 text-xs rounded-full border transition-all duration-200 ${
-                    selectedSize?.id === size.id
-                      ? 'bg-terracotta text-white border-terracotta'
-                      : 'border-beige text-brown-dark/70 hover:border-terracotta/50'
-                  }`}
-                >
-                  {size.name}
-                </button>
-              ))}
-            </div>
+            <>
+              <select
+                aria-label={`Tamaño de ${product.name}`}
+                value={selectedSize?.id ?? ''}
+                onChange={event => setSelectedSizeId(event.target.value)}
+                className="min-h-10 w-full appearance-auto truncate rounded-lg px-2 py-1 text-xs sm:hidden"
+              >
+                {product.sizes.map(size => <option key={size.id} value={size.id}>{size.name}</option>)}
+              </select>
+              <div className="hidden flex-wrap gap-1.5 sm:flex">
+                {product.sizes.map(size => (
+                  <button
+                    key={size.id}
+                    type="button"
+                    aria-pressed={selectedSize?.id === size.id}
+                    onClick={() => setSelectedSizeId(size.id)}
+                    className={`px-3 py-1.5 text-xs rounded-full border transition-all duration-200 ${
+                      selectedSize?.id === size.id
+                        ? 'bg-terracotta text-white border-terracotta'
+                        : 'border-beige text-brown-dark/70 hover:border-terracotta/50'
+                    }`}
+                  >
+                    {size.name}
+                  </button>
+                ))}
+              </div>
+            </>
           )}
 
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-1">
             <div>
               {selectedSize ? (
-                <span className="text-lg font-bold text-terracotta">
+                <span className="text-[0.82rem] leading-tight font-bold text-brown-cafe tabular-nums sm:text-lg">
                   {formatPrice(selectedSize.price)}
                 </span>
               ) : (
@@ -82,11 +93,12 @@ export default function ProductCard({ product }: Props) {
             </div>
 
             <motion.button
+              type="button"
               whileTap={{ scale: 0.9 }}
               aria-label={`Agregar ${product.name} al carrito`}
               onClick={handleAdd}
               disabled={!selectedSize}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-medium transition-all duration-300 ${
+              className={`inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-full text-sm font-medium transition-all duration-300 sm:px-3 sm:py-2 ${
                 added
                   ? 'bg-green-500 text-white'
                   : selectedSize
@@ -105,7 +117,7 @@ export default function ProductCard({ product }: Props) {
                   </motion.div>
                 )}
               </AnimatePresence>
-              <span>{added ? 'Agregado' : 'Agregar'}</span>
+              <span className="hidden sm:inline">{added ? 'Agregado' : 'Agregar'}</span>
             </motion.button>
           </div>
         </div>

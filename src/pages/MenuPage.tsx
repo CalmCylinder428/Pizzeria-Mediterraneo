@@ -10,14 +10,14 @@ export default function MenuPage() {
   const { products, loading, error } = useProducts(activeCategory);
 
   return (
-    <div className="pizzeria-ambience min-h-screen bg-cream pt-24 sm:pt-28 pb-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="pizzeria-ambience min-h-screen bg-cream pt-20 pb-10 sm:pt-28 sm:pb-16">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         <ScrollReveal>
-          <div className="text-center mb-10">
-            <h1 className="font-serif text-4xl sm:text-5xl font-bold leading-tight text-brown-dark mb-3">
+          <div className="mb-5 text-center sm:mb-10">
+            <h1 className="font-serif text-3xl sm:text-5xl font-bold leading-tight text-brown-dark mb-3">
               Nuestro Menú
             </h1>
-            <p className="text-brown-cafe max-w-xl mx-auto">
+            <p className="mx-auto max-w-xl text-sm text-brown-cafe sm:text-base">
               Descubre nuestra selección de pizzas artesanales, preparadas con los mejores ingredientes
             </p>
           </div>
@@ -26,14 +26,14 @@ export default function MenuPage() {
         {!catLoading && (
           <ScrollReveal>
             <LayoutGroup>
-              <div className="mb-10 flex flex-wrap justify-center gap-2" aria-label="Categorías del menú" role="group">
+              <div className="mb-5 flex flex-wrap justify-center gap-1.5 sm:mb-10 sm:gap-2" aria-label="Categorías del menú" role="group">
                 {[{ slug: undefined, name: 'Todos' }, ...categories].map(category => (
                   <button
                     key={category.slug ?? 'all'}
                     type="button"
                     aria-pressed={activeCategory === category.slug}
                     onClick={() => setActiveCategory(category.slug)}
-                    className="relative isolate rounded-full border border-beige/60 bg-white px-5 py-2 text-sm font-medium text-brown-dark transition-colors hover:border-terracotta/45 aria-pressed:text-white focus-visible:outline-2 focus-visible:outline-brown-cafe"
+                    className="relative isolate rounded-full border border-beige/60 bg-white px-3 py-1.5 text-xs sm:px-5 sm:py-2 sm:text-sm font-medium text-brown-dark transition-colors hover:border-terracotta/45 aria-pressed:text-white focus-visible:outline-2 focus-visible:outline-brown-cafe"
                   >
                     {activeCategory === category.slug && (
                       <motion.span
@@ -52,11 +52,11 @@ export default function MenuPage() {
         )}
 
         {loading ? (
-          <div className="grid auto-rows-fr grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+          <div className="catalog-grid">
             {[1, 2, 3, 4, 5, 6].map(i => (
               <div key={i} className="bg-white rounded-2xl overflow-hidden animate-pulse">
                 <div className="aspect-[4/3] bg-beige/40" />
-                <div className="p-5 space-y-3">
+                <div className="space-y-2 p-2.5 sm:space-y-3 sm:p-5">
                   <div className="h-5 bg-beige/40 rounded w-2/3" />
                   <div className="h-4 bg-beige/30 rounded w-full" />
                   <div className="h-4 bg-beige/30 rounded w-1/2" />
@@ -70,16 +70,13 @@ export default function MenuPage() {
             <p className="text-brown-cafe text-lg">No hay productos disponibles en esta categoría</p>
           </div>
         ) : (
-          <motion.div
-            layout
-            className="grid auto-rows-fr grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"
-          >
+          <div className="catalog-grid">
             {products.map((product, i) => (
               <ScrollReveal key={product.id} delay={i * 0.05} className="h-full">
                 <ProductCard product={product} />
               </ScrollReveal>
             ))}
-          </motion.div>
+          </div>
         )}
       </div>
     </div>

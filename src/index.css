@@ -408,3 +408,23 @@
   background-position: center, center 47%;
   background-size: cover;
 }
+
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 0.65rem;
+}
+
+@media (min-width: 640px) {
+  .catalog-grid { gap: 1.5rem; }
+}
+
+@media (min-width: 1024px) {
+  .catalog-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 639px) {
+  .floating-pizzas { display: none; }
+  .home-hero .pizza-gallery { height: clamp(12rem, 55vw, 18rem); }
+}
