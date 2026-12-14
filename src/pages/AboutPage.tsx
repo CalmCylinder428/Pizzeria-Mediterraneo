@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import KitchenMark from '../components/common/KitchenMark';
 import ScrollReveal from '../components/common/ScrollReveal';
-import pizzaPhoto from '../assets/pizzeria-hero.webp';
+import StoryCarousel from '../components/home/StoryCarousel';
 
 const kitchen = [
   { subject: 'recipe', title: 'Masa hecha a mano', description: 'Preparamos cada masa siguiendo recetas de la tradición italiana.' },
@@ -27,19 +27,7 @@ export default function AboutPage() {
             </p>
           </motion.div>
         </div>
-        <div className="relative min-h-64 overflow-hidden sm:min-h-80">
-          <motion.img
-            src={pizzaPhoto}
-            alt="Pizza artesanal recién horneada"
-            animate={{
-              scale: [1, 1.15, 1.08, 1.18, 1],
-              x: ['0%', '2%', '-1.5%', '1%', '0%'],
-              y: ['0%', '-1.5%', '1%', '-0.5%', '0%'],
-            }}
-            transition={{ duration: 20, repeat: Infinity, ease: 'easeInOut' }}
-            className="absolute inset-0 size-full object-cover"
-          />
-        </div>
+        <StoryCarousel />
       </section>
 
       <section className="section-decorated mx-auto max-w-7xl px-5 py-16 sm:px-12 sm:py-20">
