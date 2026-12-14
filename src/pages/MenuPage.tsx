@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { LayoutGroup, motion, useReducedMotion } from 'framer-motion';
 import { useCategories, useProducts } from '../hooks/useProducts';
 import ProductCard from '../components/menu/ProductCard';
 import ScrollReveal from '../components/common/ScrollReveal';
 
 export default function MenuPage() {
+  const reduceMotion = useReducedMotion();
   const { categories, loading: catLoading } = useCategories();
   const [activeCategory, setActiveCategory] = useState<string | undefined>();
   const { products, loading, error } = useProducts(activeCategory);
@@ -25,31 +26,29 @@ export default function MenuPage() {
 
         {!catLoading && (
           <ScrollReveal>
-            <div className="flex flex-wrap justify-center gap-2 mb-10">
-              <button
-                onClick={() => setActiveCategory(undefined)}
-                className={`px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 ${
-                  !activeCategory
-                    ? 'bg-terracotta text-white shadow-sm'
-                    : 'bg-white text-brown-dark/70 hover:bg-beige/50 border border-beige/50'
-                }`}
-              >
-                Todos
-              </button>
-              {categories.map(cat => (
-                <button
-                  key={cat.id}
-                  onClick={() => setActiveCategory(cat.slug)}
-                  className={`px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 ${
-                    activeCategory === cat.slug
-                      ? 'bg-terracotta text-white shadow-sm'
-                      : 'bg-white text-brown-dark/70 hover:bg-beige/50 border border-beige/50'
-                  }`}
-                >
-                  {cat.name}
-                </button>
-              ))}
-            </div>
+            <LayoutGroup>
+              <div className="mb-10 flex flex-wrap justify-center gap-2" aria-label="Categorías del menú" role="group">
+                {[{ slug: undefined, name: 'Todos' }, ...categories].map(category => (
+                  <button
+                    key={category.slug ?? 'all'}
+                    type="button"
+                    aria-pressed={activeCategory === category.slug}
+                    onClick={() => setActiveCategory(category.slug)}
+                    className="relative isolate rounded-full border border-beige/60 bg-white px-5 py-2 text-sm font-medium text-brown-dark transition-colors hover:border-terracotta/45 aria-pressed:text-white focus-visible:outline-2 focus-visible:outline-brown-cafe"
+                  >
+                    {activeCategory === category.slug && (
+                      <motion.span
+                        aria-hidden="true"
+                        layoutId={reduceMotion ? undefined : 'menu-category-selection'}
+                        className="absolute inset-0 -z-10 rounded-full bg-brown-cafe"
+                        transition={{ type: 'spring', stiffness: 440, damping: 36 }}
+                      />
+                    )}
+                    {category.name}
+                  </button>
+                ))}
+              </div>
+            </LayoutGroup>
           </ScrollReveal>
         )}
 

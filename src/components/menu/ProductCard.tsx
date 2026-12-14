@@ -31,10 +31,12 @@ export default function ProductCard({ product }: Props) {
   return (
     <motion.div
       whileHover={{ y: -4 }}
-      className="h-full bg-white rounded-2xl shadow-sm hover:shadow-md border border-beige/30 overflow-hidden transition-shadow duration-300 flex flex-col"
+      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-beige/60 bg-white shadow-sm transition-[box-shadow,border-color] duration-300 hover:border-terracotta/40 hover:shadow-lg focus-within:border-terracotta/50"
     >
       <div className="aspect-[4/3] shrink-0 bg-beige/30 relative overflow-hidden">
-        <CatalogImage url={product.image_url} fallback={getPizzaImage(product.slug)} alt={product.name} />
+        <div className="size-full motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-105 motion-safe:group-focus-within:scale-105">
+          <CatalogImage url={product.image_url} fallback={getPizzaImage(product.slug)} alt={product.name} />
+        </div>
       </div>
 
       <div className="p-5 flex flex-col flex-1">
