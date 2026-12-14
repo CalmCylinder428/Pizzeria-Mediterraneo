@@ -326,12 +326,12 @@
 
 .floating-pizza {
   position: absolute;
-  font-size: var(--size, 24px);
-  opacity: 0.22;
+  font-size: var(--size, 28px);
+  opacity: 0.35;
   left: var(--start-x);
   top: var(--start-y);
   animation: pizza-float var(--duration, 20s) var(--delay, 0s) linear infinite;
-  filter: drop-shadow(0 2px 6px rgb(107 66 47 / 0.2));
+  filter: drop-shadow(0 2px 6px rgb(107 66 47 / 0.25));
 }
 
 @keyframes pizza-float {
@@ -340,10 +340,10 @@
     opacity: 0;
   }
   5% {
-    opacity: 0.22;
+    opacity: 0.35;
   }
   90% {
-    opacity: 0.22;
+    opacity: 0.35;
   }
   100% {
     transform: translate(calc(var(--end-x) - var(--start-x)), calc(var(--end-y) - var(--start-y))) rotate(360deg);
