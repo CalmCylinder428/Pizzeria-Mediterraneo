@@ -144,16 +144,12 @@
   border: 1px solid rgb(255 236 209 / 24%);
   background: #47291f;
   box-shadow: 0 18px 40px rgb(15 5 0 / 29%);
-  animation: gallery-drift 4.8s ease-in-out infinite alternate;
+  animation: gallery-drift 4s ease-in-out infinite alternate;
   will-change: transform;
 }
 
 .pizza-gallery-tile:nth-child(even) {
   animation-delay: -1.4s;
-}
-
-.pizza-gallery[data-paused="true"] .pizza-gallery-tile {
-  animation-play-state: paused;
 }
 
 .pizza-gallery-tile img {
@@ -183,42 +179,48 @@
 .hero-tile-pepperoni {
   grid-area: 2 / 8 / 7 / 13;
   border-radius: 0.75rem 2.3rem 0.75rem 0.75rem;
-  --photo-travel: -0.7rem;
+  --photo-travel: -1.2rem;
 }
 .hero-tile-prosciutto {
   grid-area: 8 / 2 / 13 / 8;
   border-radius: 0.75rem 0.75rem 0.75rem 1.7rem;
-  --photo-travel: 0.55rem;
+  --photo-travel: 1rem;
 }
 .hero-tile-formaggi {
   grid-area: 7 / 8 / 13 / 13;
   border-radius: 0.75rem 0.75rem 2.3rem 0.75rem;
-  --photo-travel: -0.6rem;
+  --photo-travel: -1rem;
 }
 
-.gallery-control {
+.section-decorated {
+  position: relative;
+  overflow: hidden;
+}
+.section-decorated::before {
+  content: '';
   position: absolute;
-  z-index: 1;
-  right: 0.65rem;
-  top: 0.65rem;
-  display: grid;
-  width: 2.5rem;
-  height: 2.5rem;
-  place-items: center;
-  cursor: pointer;
-  border: 1px solid rgb(255 235 212 / 52%);
+  width: 36rem;
+  height: 36rem;
   border-radius: 50%;
-  background: #30231d;
-  color: #fff5e6;
-  transition: background-color 200ms, color 200ms;
+  opacity: 0.08;
+  pointer-events: none;
+  background: radial-gradient(circle, var(--color-terracotta), transparent 70%);
+  top: -12rem;
+  right: -10rem;
+  z-index: 0;
 }
-
-.gallery-control:hover,
-.gallery-control:focus-visible {
-  background: #fff5e6;
-  color: #30231d;
-  outline: 2px solid #ffcd9d;
-  outline-offset: 2px;
+.section-decorated::after {
+  content: '';
+  position: absolute;
+  width: 28rem;
+  height: 28rem;
+  border-radius: 50%;
+  opacity: 0.06;
+  pointer-events: none;
+  background: radial-gradient(circle, var(--color-brown-cafe), transparent 70%);
+  bottom: -8rem;
+  left: -6rem;
+  z-index: 0;
 }
 
 .nav-motion-link {
@@ -307,7 +309,7 @@
 }
 @keyframes gallery-drift {
   from { transform: translateY(0); }
-  to { transform: translateY(var(--photo-travel, 0.8rem)); }
+  to { transform: translateY(var(--photo-travel, 1.2rem)); }
 }
 @keyframes oven-glow {
   from { transform: scale(1); }
