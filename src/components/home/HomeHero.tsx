@@ -1,5 +1,4 @@
-import { useRef } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import WhatsAppButton from '../common/WhatsAppButton';
@@ -19,12 +18,8 @@ export default function HomeHero({ businessInfo, offersDelivery }: {
   businessInfo: BusinessInfo | null;
   offersDelivery: boolean;
 }) {
-  const hero = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: hero, offset: ['start start', 'end start'] });
-  const galleryOffset = useTransform(scrollYProgress, [0, 1], [0, 42]);
-
   return (
-    <section ref={hero} className="home-hero relative isolate overflow-hidden pt-16 text-white-warm sm:pt-20">
+    <section className="home-hero relative isolate overflow-hidden pt-16 text-white-warm sm:pt-20">
       <div aria-hidden="true" className="hero-glow pointer-events-none absolute inset-0 -z-10" />
       <div className="mx-auto grid max-w-[1440px] items-center gap-5 px-4 pb-7 pt-7 sm:gap-8 sm:px-10 sm:pb-12 lg:min-h-[min(740px,calc(100svh-5rem))] lg:grid-cols-[1fr_0.94fr] lg:gap-8 lg:py-12 xl:px-16">
         <div className="relative z-10">
@@ -72,17 +67,12 @@ export default function HomeHero({ businessInfo, offersDelivery }: {
         </div>
 
         <motion.div
-          initial={{ opacity: 0, scale: 0.97 }}
-          animate={{ opacity: 1, scale: 1 }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
           transition={{ duration: 0.85, ease: entrance }}
           className="relative min-w-0"
         >
-          <motion.div
-            className="pizza-gallery"
-            style={{ y: galleryOffset }}
-            animate={{ y: [0, -30, 0, 20, 0] }}
-            transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-          >
+          <div className="pizza-gallery">
             {gallery.map(({ slug, label, className }, index) => (
               <figure key={slug} className={`pizza-gallery-tile ${className}`}>
                 <img src={galleryPizzaImages[slug]} alt="" width={720} height={720}
@@ -90,7 +80,7 @@ export default function HomeHero({ businessInfo, offersDelivery }: {
                 <figcaption>{label}</figcaption>
               </figure>
             ))}
-          </motion.div>
+          </div>
         </motion.div>
       </div>
     </section>
